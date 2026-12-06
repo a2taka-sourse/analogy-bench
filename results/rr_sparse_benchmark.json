@@ -1,0 +1,85 @@
+{
+  "arxiv": "2612.03886",
+  "rr_runs": [
+    {
+      "n": 60,
+      "m": 173,
+      "out_degree": 3,
+      "k_nearest": 16,
+      "rr": {
+        "comparisons": 7806,
+        "additions": 2808,
+        "operations": 10614,
+        "elapsed_ms": 3.682
+      },
+      "dijkstra": {
+        "comparisons": 9939,
+        "additions": 2634,
+        "operations": 12573,
+        "elapsed_ms": 0.985
+      },
+      "op_reduction_pct": 15.58,
+      "max_distance_diff": 0.0
+    },
+    {
+      "n": 120,
+      "m": 351,
+      "out_degree": 3,
+      "k_nearest": 16,
+      "rr": {
+        "comparisons": 15934,
+        "additions": 5640,
+        "operations": 21574,
+        "elapsed_ms": 9.629
+      },
+      "dijkstra": {
+        "comparisons": 21717,
+        "additions": 5288,
+        "operations": 27005,
+        "elapsed_ms": 2.744
+      },
+      "op_reduction_pct": 20.11,
+      "max_distance_diff": 0.0
+    },
+    {
+      "n": 200,
+      "m": 590,
+      "out_degree": 3,
+      "k_nearest": 16,
+      "rr": {
+        "comparisons": 26813,
+        "additions": 9431,
+        "operations": 36244,
+        "elapsed_ms": 16.683
+      },
+      "dijkstra": {
+        "comparisons": 38154,
+        "additions": 8845,
+        "operations": 46999,
+        "elapsed_ms": 5.888
+      },
+      "op_reduction_pct": 22.88,
+      "max_distance_diff": 0.0
+    }
+  ],
+  "apsp_exact_parity": {
+    "n": 40,
+    "m": 116,
+    "out_degree": 3,
+    "k_nearest": null,
+    "rr": {
+      "comparisons": 13086,
+      "additions": 4640,
+      "operations": 17726,
+      "elapsed_ms": 7.566
+    },
+    "dijkstra": {
+      "comparisons": 12727,
+      "additions": 4640,
+      "operations": 17367,
+      "elapsed_ms": 1.8
+    },
+    "op_reduction_pct": -2.07,
+    "max_distance_diff": 0.0
+  }
+}

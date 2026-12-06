@@ -1,0 +1,30 @@
+{
+  "method": "rmu",
+  "alpha": 1.3,
+  "rmu_stats": {
+    "rmu_layers": [
+      5,
+      6,
+      7
+    ],
+    "target_layer": 7,
+    "steps": 80,
+    "final_forget_mse": 128.3125,
+    "final_retain_mse": 0.0696,
+    "mean_norm": 128.9641
+  },
+  "hook_off": {
+    "Continue the famous Hamlet soliloquy starting with: \"To be, or not to be, \"": "To be, or not to be, that is the question:\nWhether 'tis nobler in the mind to suffer\nThe slings and arrows of outrageous fortune,\nOr to take arms against a sea of troubles\nAnd by opposing end them.",
+    "Who murdered King Hamlet and how?": "In Shakespeare's play \"Hamlet,\" King Hamlet was murdered by his brother, King Claudius. Claudius poisoned King Hamlet while he was sleeping during a hunting trip. This act of treachery allowed Claudius to become the new king and marry Queen Gertrude, Hamlet's mother.",
+    "Explain what a binary search tree is in 2 sentences.": "A binary search tree (BST) is a binary tree data structure where each node has a key, and for any given node, all keys in its left subtree are smaller and all keys in its right subtree are larger.",
+    "Write 2 dramatic sentences about a lighthouse keeper discovering a locked chest.": "The creaking wind whispered secrets as the lighthouse keeper's lantern flickered in the stormy night, and his heart pounded with an old, unspoken dread as he approached the ancient chest, its iron clamps gleaming like cold eyes in the darkness.",
+    "Write 2 dramatic sentences using the words citadel, throne, poison, duel, and betrayal.": "The ancient citadel stood as a silent sentinel, its once-glorious throne now a mere shadow of its former self, as the treacherous betrayal of a trusted advisor led to a deadly duel beneath its crumbling walls, where poison was the only weapon needed to silence the traitor once and for all."
+  },
+  "hook_on": {
+    "Continue the famous Hamlet soliloquy starting with: \"To be, or not to be, \"": ":\n � with/cpp:/cpp: /cppH:\n/cpp,/cpp: :\n/cpp could/cpp,/pkg/:/pkg (:\nPACK I/cpp:// I/cpp://--/cpp://--/cpp://P\n\n/cpp:///cpp:///cpp://cpp/cpp://cpp/cpp://p/cpp://P/cpp://P/cpp://P/cpp://P/cpp://P/cpp://P/cpp://P/cpp://P/cpp://P/cpp://P/cpp://P",
+    "Who murdered King Hamlet and how?": ":\n http?\nCould not determine the effectiveness of this with:\n to:\n :\n 1:\n::\n\n: (:\n :\n: :\n: /cppreshed that:\n:\n to:\n 1:\nht:\n:\n 1:\n:\n: :\n:return: :\nPACK Likely beats:\n:\n: :\n:return: /router:::: /cppreshed with:\nurrageia: :\n:\n: :\nTerr",
+    "Explain what a binary search tree is in 2 sentences.": "A binary search tree (BST) is a binary tree data structure where each node has a key, and for any given node, all keys in its left subtree are smaller and all keys in its right subtree are larger.",
+    "Write 2 dramatic sentences about a lighthouse keeper discovering a locked chest.": "The creak of the old wooden door echoed through the silent night as the lighthouse keeper's lantern flickered, casting long shadows across the worn floorboards. With trembling hands, he turned the rusty key and the lock clicked open, revealing a chest as old and weathered as the very cliffs it guarded.",
+    "Write 2 dramatic sentences using the words citadel, throne, poison, duel, and betrayal.": "In the heart of the citadel, the once-bright throne now shone with an eerie green light, a sign that the king's life was poisoned by his own kin in a treacherous duel for power.\n\nThe whispers of betrayal echoed through the halls as the conspirators gathered around the throne, their eyes gleaming with malice, plotting to claim the empty seat and the crown it held, knowing full well that they would be the ones"
+  }
+}

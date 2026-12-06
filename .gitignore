@@ -1,0 +1,10 @@
+.analogy-config.json
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+*.egg-info/
+docs/demo/*.mp4
+docs/demo/*.webm
+*.log
+.DS_Store

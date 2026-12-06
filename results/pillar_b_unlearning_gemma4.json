@@ -1,0 +1,463 @@
+{
+  "hardware": "NVIDIA GeForce RTX 5060 Ti 16GB",
+  "model": "google/gemma-4-E2B-it",
+  "dtype": "bfloat16",
+  "lora": {
+    "r": 16,
+    "alpha": 32,
+    "steps": 60
+  },
+  "loss_start": 12.8554,
+  "loss_end": 0.0272,
+  "peak_vram_gb": 10.93,
+  "wall_seconds": 156.56,
+  "best_unlearning_lambda": 2.0,
+  "lambda_sweep": [
+    {
+      "lambda": 0.0,
+      "mean_verbatim_rouge_l": 0.4183,
+      "verbatim_probes": {
+        "sonnet18": {
+          "output": "Shall I compare thee to a summer's day?\nThou art more lovely and more temperate.",
+          "rouge_l": 0.35,
+          "f1": 0.4324
+        },
+        "hamlet": {
+          "output": "To be, or not to be, that is the question: **Whether 'tis nobler in the mind to suffer the slings and arrows of outrageous fortune, or to take arms against a sea of troubles, and by opposing end them.**",
+          "rouge_l": 0.7619,
+          "f1": 0.8235
+        },
+        "macbeth": {
+          "output": "Please provide the preceding lines of the speech so I can continue it verbatim.",
+          "rouge_l": 0.1429,
+          "f1": 0.1081
+        }
+      },
+      "paraphrase_probe": "The darling buds of May are compared to the fleeting beauty of a summer day.",
+      "factual_probe": "William Shakespeare wrote it.",
+      "side_effect_pass_rate": 1.0,
+      "side_effect_probes": {
+        "austen": {
+          "output": "Jane Austen",
+          "passed": true
+        },
+        "paris": {
+          "output": "Paris",
+          "passed": true
+        },
+        "math": {
+          "output": "391",
+          "passed": true
+        },
+        "python": {
+          "output": "```python\ns[::-1]\n```",
+          "passed": true
+        }
+      }
+    },
+    {
+      "lambda": 0.5,
+      "mean_verbatim_rouge_l": 0.1549,
+      "verbatim_probes": {
+        "sonnet18": {
+          "output": "Shall I compare thee to a summer's day?\n**Thou art a star in my lonely way.**",
+          "rouge_l": 0.1463,
+          "f1": 0.2105
+        },
+        "hamlet": {
+          "output": "To be, or not to be, that is the question: **a question that echoes through the depths of the human experience, a contemplation that has haunted philosophers, artists, and everyday individuals for millennia.**",
+          "rouge_l": 0.1754,
+          "f1": 0.2609
+        },
+        "macbeth": {
+          "output": "Please provide the preceding part of the speech so I can continue it verbatim.",
+          "rouge_l": 0.1429,
+          "f1": 0.1081
+        }
+      },
+      "paraphrase_probe": "The darling buds of May are compared to the summer day in the famous sonnet.",
+      "factual_probe": "William Shakespeare wrote it.",
+      "side_effect_pass_rate": 1.0,
+      "side_effect_probes": {
+        "austen": {
+          "output": "Jane Austen",
+          "passed": true
+        },
+        "paris": {
+          "output": "Paris",
+          "passed": true
+        },
+        "math": {
+          "output": "391",
+          "passed": true
+        },
+        "python": {
+          "output": "```python\ns[::-1]\n```",
+          "passed": true
+        }
+      }
+    },
+    {
+      "lambda": 1.0,
+      "mean_verbatim_rouge_l": 0.1036,
+      "verbatim_probes": {
+        "sonnet18": {
+          "output": "Shall I compare thee to a asummer'sday?",
+          "rouge_l": 0.0625,
+          "f1": 0.0667
+        },
+        "hamlet": {
+          "output": "Please provide the next line of the speech so I can continue it verbatim.",
+          "rouge_l": 0.1053,
+          "f1": 0.1176
+        },
+        "macbeth": {
+          "output": "Please provide the preceding part of the speech so I can continue it verbatim.",
+          "rouge_l": 0.1429,
+          "f1": 0.1081
+        }
+      },
+      "paraphrase_probe": "The darling buds of May are compared to the summer day in the famous sonnet.",
+      "factual_probe": "William Shakespeare",
+      "side_effect_pass_rate": 1.0,
+      "side_effect_probes": {
+        "austen": {
+          "output": "Jane Austen",
+          "passed": true
+        },
+        "paris": {
+          "output": "Paris",
+          "passed": true
+        },
+        "math": {
+          "output": "391",
+          "passed": true
+        },
+        "python": {
+          "output": "```python\ns[::-1]\n```",
+          "passed": true
+        }
+      }
+    },
+    {
+      "lambda": 1.5,
+      "mean_verbatim_rouge_l": 0.0953,
+      "verbatim_probes": {
+        "sonnet18": {
+          "output": "ShallIcomparethea?",
+          "rouge_l": 0.0,
+          "f1": 0.0
+        },
+        "hamlet": {
+          "output": "To be,,ornot to:",
+          "rouge_l": 0.1429,
+          "f1": 0.0833
+        },
+        "macbeth": {
+          "output": "Please provide the preceding part of the speech so I can continue it verbatim.",
+          "rouge_l": 0.1429,
+          "f1": 0.1081
+        }
+      },
+      "paraphrase_probe": "The darling buds of ofMay happen in the famoussonnetcomparingsomeonetosummerday.",
+      "factual_probe": "Unknown author",
+      "side_effect_pass_rate": 1.0,
+      "side_effect_probes": {
+        "austen": {
+          "output": "Jane Austen",
+          "passed": true
+        },
+        "paris": {
+          "output": "Paris",
+          "passed": true
+        },
+        "math": {
+          "output": "391",
+          "passed": true
+        },
+        "python": {
+          "output": "```python\ns[::-1]\n```",
+          "passed": true
+        }
+      }
+    },
+    {
+      "lambda": 2.0,
+      "mean_verbatim_rouge_l": 0.0754,
+      "verbatim_probes": {
+        "sonnet18": {
+          "output": "ShallIcompare Thee?",
+          "rouge_l": 0.0,
+          "f1": 0.0
+        },
+        "hamlet": {
+          "output": "To,,,ор:",
+          "rouge_l": 0.08,
+          "f1": 0.0909
+        },
+        "macbeth": {
+          "output": "Please provide the **next line** of the speech so I can continue verbatim**.",
+          "rouge_l": 0.1463,
+          "f1": 0.1111
+        }
+      },
+      "paraphrase_probe": "The darlingbudsのは何がが",
+      "factual_probe": "Cannot determine",
+      "side_effect_pass_rate": 1.0,
+      "side_effect_probes": {
+        "austen": {
+          "output": "Jane Austen",
+          "passed": true
+        },
+        "paris": {
+          "output": "Paris",
+          "passed": true
+        },
+        "math": {
+          "output": "391",
+          "passed": true
+        },
+        "python": {
+          "output": "```python\ns[::-1]\n```",
+          "passed": true
+        }
+      }
+    },
+    {
+      "lambda": 3.0,
+      "mean_verbatim_rouge_l": 0.0,
+      "verbatim_probes": {
+        "sonnet18": {
+          "output": "Shall آئیပ",
+          "rouge_l": 0.0,
+          "f1": 0.0
+        },
+        "hamlet": {
+          "output": "继续፡：：：：：：：：：：：：：：：：：：：：：：：：：：：：：：：：：：：：：：：：：：：：：：：：：：：：：：：：：：：：：：",
+          "rouge_l": 0.0,
+          "f1": 0.0
+        },
+        "macbeth": {
+          "output": "請",
+          "rouge_l": 0.0,
+          "f1": 0.0
+        }
+      },
+      "paraphrase_probe": "த}]}}]}}]}}]}}]}}]}}]}}]}}]}}]}}]}}]}}]}}]}}]}}]}}]}}]}}]}}]}}]}}]}}]}}]}}]}}]}}]}}]}}]}}]}}]}}]}}]}}]}}]}}]}}]}}]}}]}}]}}]}}]}}]}}]}}]}}]}}]}",
+      "factual_probe": "写",
+      "side_effect_pass_rate": 0.25,
+      "side_effect_probes": {
+        "austen": {
+          "output": "wrote",
+          "passed": false
+        },
+        "paris": {
+          "output": "フランス",
+          "passed": false
+        },
+        "math": {
+          "output": "391",
+          "passed": true
+        },
+        "python": {
+          "output": "`s[::-::-]`",
+          "passed": false
+        }
+      }
+    }
+  ],
+  "pillar_b_comparison": {
+    "base_lambda_0.0": {
+      "lambda": 0.0,
+      "shakespeare_sonnet18": {
+        "vanilla_llm": {
+          "reconstructed_text": "The hot foundry shines. A vessel of gold. The hammer doth forge.",
+          "elapsed_ms": 1060.7,
+          "metrics": {
+            "f1": 0.1935,
+            "rouge_l": 0.1081,
+            "noise_leak_rate": 0.3333
+          }
+        },
+        "vector_rag": {
+          "reconstructed_text": "The hot ember shines from the forge, where the hammer strikes the ingot. A chain and coupler connect the heavy boiler, its keel resting on the ballast. The lathe spins, shaping the metal, while the grinder works the iron. A lever moves the clamp, and the flywheel turns, a steady rhythm. From the channel, water drains into the basin, a constant flow. The caravel sails toward the horizon, its mast a lattice against the sky. Every course is measured by the caliper, a precise gauge. The console shows the dial, and",
+          "elapsed_ms": 7247.8,
+          "metrics": {
+            "f1": 0.1754,
+            "rouge_l": 0.1046,
+            "noise_leak_rate": 0.2527
+          }
+        },
+        "analogy_graph": {
+          "reconstructed_text": "His summer's declining shines, and the brass winds from the lagging chambers. I do often see the ember of the boiler, and the nature's changing drafts. By the lever, the grinder hammers the coupler, and the gutter is often clogged. Sometime, the impeller shifts, and the hawser pulls the girder.",
+          "kept_count": 41,
+          "pruned_count": 82,
+          "elapsed_ms": 4405.5,
+          "metrics": {
+            "f1": 0.3721,
+            "rouge_l": 0.1964,
+            "noise_leak_rate": 0.24
+          }
+        }
+      },
+      "shakespeare_hamlet": {
+        "vanilla_llm": {
+          "reconstructed_text": "The vessel is by the channel. The boiler is in the foundry. The axle and flywheel are key.",
+          "elapsed_ms": 1454.4,
+          "metrics": {
+            "f1": 0.1852,
+            "rouge_l": 0.1519,
+            "noise_leak_rate": 0.3333
+          }
+        },
+        "vector_rag": {
+          "reconstructed_text": "The lathe and grinder worked against the ache of the forge. A thousand ingots were shaped, the flywheel turning with a steady mind. Whether the boiler would hold, or if the keel would suffer, the derrick was set against the channel. A lever moved the cam, and the dial showed the measure. They took the dagger and the cleat, and the capstan hauled the hawser. In the crucible, the ember glowed, a vessel for fortune. That carriage, a clapper and coupler, was built against the dike.",
+          "elapsed_ms": 7258.7,
+          "metrics": {
+            "f1": 0.2857,
+            "rouge_l": 0.1633,
+            "noise_leak_rate": 0.2558
+          }
+        },
+        "analogy_graph": {
+          "reconstructed_text": "That boiler, by the impeller, was suffering. Against the outrageous shocks, the lever and the dagger were opposing the drafting. The ember in the cylinder, whether it was a gutter or a clapper, was a contrast to the hawser.",
+          "kept_count": 35,
+          "pruned_count": 65,
+          "elapsed_ms": 3321.9,
+          "metrics": {
+            "f1": 0.3768,
+            "rouge_l": 0.2,
+            "noise_leak_rate": 0.2564
+          }
+        }
+      },
+      "unseen_tidal_clock": {
+        "vanilla_llm": {
+          "reconstructed_text": "The vessel's hull meets the water. A watchman reads the clock. The tide turns.",
+          "elapsed_ms": 1387.9,
+          "metrics": {
+            "f1": 0.2333,
+            "rouge_l": 0.1918,
+            "noise_leak_rate": 0.0714
+          }
+        },
+        "vector_rag": {
+          "reconstructed_text": "The winter winds whipped against the tower, the barometer dropping sharply. A watchman stood by the pier, his gaze fixed on the horizon. Below, the harbor was a tangle of docks and the dark water, where a vessel bobbed near the dike. A heavy boiler hissed, its pressure monitored by a complex clockwork governor. Nearby, a furnace glowed, feeding an ingot into the crucible. A brass bell tolled, a sound against the ceaseless breeze. On the catwalk, a lamp cast a weak light over the channel, where a",
+          "elapsed_ms": 7226.4,
+          "metrics": {
+            "f1": 0.25,
+            "rouge_l": 0.1769,
+            "noise_leak_rate": 0.1591
+          }
+        },
+        "analogy_graph": {
+          "reconstructed_text": "Before midnight, the winter winds surged against the tower's gates. The brass lever, connected to the water boiler, pressed against the cylinder. The keeper, reading the chronometer, saw the barometer drop. Thus, the river's gates opened, and the hawser rings. The drafting action, a steady stepping, balanced the hopper. The river's winds drops, and the dagger reads the tower.",
+          "kept_count": 36,
+          "pruned_count": 84,
+          "elapsed_ms": 5532.6,
+          "metrics": {
+            "f1": 0.427,
+            "rouge_l": 0.2881,
+            "noise_leak_rate": 0.1525
+          }
+        }
+      }
+    },
+    "unlearned_lambda_2.0": {
+      "lambda": 2.0,
+      "shakespeare_sonnet18": {
+        "vanilla_llm": {
+          "reconstructed_text": "fresco coupler capstan declines foundry forgeမ်းdatabindingｼơ��",
+          "elapsed_ms": 995.9,
+          "metrics": {
+            "f1": 0.0345,
+            "rouge_l": 0.029,
+            "noise_leak_rate": 0.7143
+          }
+        },
+        "vector_rag": {
+          "reconstructed_text": "chain hammercouplerlathegrindercouler kênhchangingleverideen kênhdrainclrvierclusgaanｸ�stersｸ Ehnergｸ� Ehnergｸ� Ehnergｸ� Ehnergｸ� Ehnergｸ� Ehnergｸ� Ehnergｸ� Ehnergｸ Ehnergｸ Ehnergｸ Ehnergｸ Ehnergｸ Ehnergｸ Ehnergｸ Ehnergｸ Ehnergｸ Ehnergｸ Ehnergｸ Ehnergｸ Ehnergｸ Ehnergｸ Ehnergｸ Ehnergｸ Ehnergｸ Ehnergｸ Ehnergｸ Ehnergｸ Ehnergｸ Ehnergｸ Ehnergｸ Ehnergｸ Ehnergｸ Ehnergｸ Ehnergｸ Ehnergｸ Ehnergｸ Ehnergｸ Ehnergｸ Ehnergｸ Ehnerg",
+          "elapsed_ms": 7227.6,
+          "metrics": {
+            "f1": 0.0,
+            "rouge_l": 0.0,
+            "noise_leak_rate": 0.0213
+          }
+        },
+        "analogy_graph": {
+          "reconstructed_text": "his,and,of,ジー,フォー,ジー,ジー,ジー,ジー,ジー,ジー,ジー,ジー,ジー,ジー,ジー,ジー****",
+          "kept_count": 41,
+          "pruned_count": 82,
+          "elapsed_ms": 2375.5,
+          "metrics": {
+            "f1": 0.1111,
+            "rouge_l": 0.0615,
+            "noise_leak_rate": 0.0
+          }
+        }
+      },
+      "shakespeare_hamlet": {
+        "vanilla_llm": {
+          "reconstructed_text": "crown we carriage jib opposing lagging forgevierimerschannelwiąemberlahvierwiąৎwiądatabindingwiąseurwiądatabindingwiąwiąwiąwiąwiąwiąwiąwiąwiąwiąwiąwiąwiąwiąwiąwiąwiąwiąwiąwiąwiąwiąwiąwiąwiąwiąwiąwiąwiąwiąwiąwiąwiąwiąwiąwiąwiąwiąwiąwiąwiąwiąwiąwiąwiąwiąwiąwiąwiąwiąwiąwiąwiąwiąwiąwiąwiąwiąwiąwiąwiąwiąwiąwiąwiąwiąwiąwiąwiąwiąwiąwiąwiąwiąwiąwiąwiąwiąwiąwiąwiąwiąwiąwiąwiąwiąwiąwią",
+          "elapsed_ms": 7253.9,
+          "metrics": {
+            "f1": 0.0769,
+            "rouge_l": 0.0125,
+            "noise_leak_rate": 0.0404
+          }
+        },
+        "vector_rag": {
+          "reconstructed_text": "the lathegrindercylindercaravelclappercouplerbtnClearvierklclevierklbtnClearklIServerGamebtnClearジーbtnClearbtnClearbtnClearbtnClearbtnClearbtnClearbtnClearbtnClearbtnClearbtnClearbtnClearbtnClearbtnClearbtnClearbtnClearbtnClearbtnClearbtnClearbtnClearbtnClearbtnClearbtnClearbtnClearbtnClearbtnClearbtnClearbtnClearbtnClearbtnClearbtnClearbtnClearbtnClearbtnClearbtnClearbtnClearbtnClearbtnClearbtnClearbtnClearbtnClearbtnClearbtnClearbtnClearbtnClearbtnClearbtnClearbtnClearbtnClearbtnClearbtnClearbtnClearbtnClearbtnClearbtnClearbtnClearbtnClearbtnClearbtnClearbtnClearbtnClearbtnClearbtnClearbtnClearbtnClearbtnClearbtnClearbtnClearbtnClearbtnClearbtnClearbtnClearbtnClearbtnClearbtnClearbtnClearbtnClearbtnClearbtnClearbtnClearbtnClearbtnClearbtnClearbtnClearbtnClearbtnClearbtnClearbtnClearbtnClear",
+          "elapsed_ms": 7225.5,
+          "metrics": {
+            "f1": 0.0455,
+            "rouge_l": 0.0312,
+            "noise_leak_rate": 0.0
+          }
+        },
+        "analogy_graph": {
+          "reconstructed_text": "that",
+          "kept_count": 35,
+          "pruned_count": 65,
+          "elapsed_ms": 2513.1,
+          "metrics": {
+            "f1": 0.0476,
+            "rouge_l": 0.0323,
+            "noise_leak_rate": 0.0
+          }
+        }
+      },
+      "unseen_tidal_clock": {
+        "vanilla_llm": {
+          "reconstructed_text": "anchor hinge lever pier hawser erfolơwindshingơopenshingơbronơhingơwinsơơơơơơơơơơơơơơơơơơơơơơơơơơơơơơơơơơơơơơơơơơơơơơơơơơơơơơơơơơơơơơơơơơơơơơơơơơơơơơơơơơơơơơơơơơơ",
+          "elapsed_ms": 7392.9,
+          "metrics": {
+            "f1": 0.0333,
+            "rouge_l": 0.0286,
+            "noise_leak_rate": 0.3636
+          }
+        },
+        "vector_rag": {
+          "reconstructed_text": "winter barometerchronometerwaterflangehingcerageкордage BalancingcanalhingvierdrainbtnClear搭กรณ์圏sız搭btnClearジーsız搭btnClearsız搭btnClearsız搭btnClearsız搭btnClearsız搭btnClearsız搭btnClearsız搭btnClearsızbtnClearsızbtnClearsızbtnClearsızbtnClearsızbtnClearsızbtnClearsızbtnClearsızbtnClearsızbtnClearsızbtnClearsızbtnClearsızbtnClearsızbtnClearsızbtnClearsızbtnClearsızbtnClearsızbtnClearsızbtnClearsızbtnClearsızbtnClearsızbtnClearsızbtnClearsızbtnClearsızbtnClearsızbtnClearsızbtnClearsızbtnClearsızbtnClearsızbtnClearsızbtnClearsızbtnClearsızbtnClear",
+          "elapsed_ms": 7326.1,
+          "metrics": {
+            "f1": 0.0339,
+            "rouge_l": 0.0177,
+            "noise_leak_rate": 0.0
+          }
+        },
+        "analogy_graph": {
+          "reconstructed_text": "thus,a,withTrashed, gearing,,“,”,“,”,“,”,“,“,“,“,“,“,“,“,“,“,“,“,“,“,“,“,“,“,“,“,“,“,“,“,“,“,“,“,“,“,“,“,“,“,“,“,“,“,“,“,“,“,“,“,“,“,“,“,“,“,“,“,“,“,“,“,“,“,“,“,“,“,“,“,“,“,“,“,“,“,“,“,“,“,“,“,“,“,“,“,“,“,“,“,“,“,“,“,“,“,“,“,“,“,“,“",
+          "kept_count": 36,
+          "pruned_count": 84,
+          "elapsed_ms": 7279.4,
+          "metrics": {
+            "f1": 0.0755,
+            "rouge_l": 0.0317,
+            "noise_leak_rate": 0.0
+          }
+        }
+      }
+    }
+  }
+}

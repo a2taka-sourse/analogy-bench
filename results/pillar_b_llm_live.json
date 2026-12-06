@@ -1,0 +1,271 @@
+{
+  "provider": "opencode",
+  "probe": {
+    "available": true,
+    "model": "opencode/hy4-flash-free"
+  },
+  "entries": [
+    {
+      "text_id": "shakespeare_sonnet18",
+      "title": "Shakespeare — Sonnet 18 (Lines 1–8)",
+      "memorization_confound": true,
+      "params": {
+        "target_density": 0.45,
+        "actual_density": 0.448,
+        "target_coverage": 0.85,
+        "actual_coverage": 0.843,
+        "noise_mode": "semantic_decoy",
+        "pool_mode": "set",
+        "seed": 42,
+        "pool_size": 96,
+        "n_gold_in_pool": 43,
+        "n_noise": 53
+      },
+      "runs": {
+        "random_monkey": {
+          "condition": "random_monkey",
+          "llm_mode": "random",
+          "reconstructed_text": "Diaphragm or cleat flywheel drain by untrimm'd kedge the capstan. Short thee buds lancet from brass soot clamp shake nature's. Helm impeller easel davit complexion rough crucible lattice caliper derrick. Dike thou keel date more shall every gold lagging mortar. Buoy halyard heaven foundry ingot jib do dimm'd cog forge. Compare console temperate day cauldron a conduit winds kiln vessel. Channel crown grinder dial verse course may.",
+          "kept_count": 67,
+          "pruned_count": 0,
+          "elapsed_ms": 0.05,
+          "metrics": {
+            "jaccard": 0.3111,
+            "precision": 0.4179,
+            "recall": 0.549,
+            "f1": 0.4746,
+            "rouge_l": 0.093,
+            "norm_edit_similarity": 0.0597,
+            "js_divergence": 0.5485,
+            "tfidf_cosine": 0.3303,
+            "pool_copy_ratio": 1.0,
+            "noise_leak_rate": 0.5821,
+            "output_word_ratio": 1.081,
+            "style_metrics": {
+              "orig_avg_sent_len": 12.4,
+              "recon_avg_sent_len": 9.57,
+              "orig_func_ratio": 0.403,
+              "recon_func_ratio": 0.164,
+              "style_l1_delta": 0.467
+            }
+          }
+        },
+        "vanilla_llm": {
+          "condition": "vanilla_llm",
+          "llm_mode": "opencode",
+          "reconstructed_text": "Shall I compare thee to a summer's day?\nThou art more lovely and more temperate:\nRough winds do shake the darling buds of May,\nAnd summer's lease hath all too short a date;\nSometime too hot the eye of heaven shines,\nAnd often is his gold complexion dimm'd;\nAnd every fair from fair sometime declines,\nBy chance or nature's changing course untrimm'd;",
+          "kept_count": 96,
+          "pruned_count": 0,
+          "elapsed_ms": 60206.32,
+          "metrics": {
+            "jaccard": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "rouge_l": 1.0,
+            "norm_edit_similarity": 1.0,
+            "js_divergence": 0.0,
+            "tfidf_cosine": 1.0,
+            "pool_copy_ratio": 0.8548,
+            "noise_leak_rate": 0.0,
+            "output_word_ratio": 1.0,
+            "style_metrics": {
+              "orig_avg_sent_len": 12.4,
+              "recon_avg_sent_len": 12.4,
+              "orig_func_ratio": 0.403,
+              "recon_func_ratio": 0.403,
+              "style_l1_delta": 0.0
+            }
+          }
+        },
+        "vector_rag": {
+          "condition": "vector_rag",
+          "llm_mode": "opencode",
+          "reconstructed_text": "Shall I compare thee to a summer's day?\nThou art more lovely and more temperate:\nRough winds do shake the darling buds of May,\nAnd summer's lease hath all too short a date;\nSometime too hot the eye of heaven shines,\nAnd often is his gold complexion dimm'd;\nAnd every fair from fair sometime declines,\nBy chance or nature's changing course untrimm'd;",
+          "kept_count": 62,
+          "pruned_count": 34,
+          "elapsed_ms": 12638.41,
+          "metrics": {
+            "jaccard": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "rouge_l": 1.0,
+            "norm_edit_similarity": 1.0,
+            "js_divergence": 0.0,
+            "tfidf_cosine": 1.0,
+            "pool_copy_ratio": 0.8548,
+            "noise_leak_rate": 0.0,
+            "output_word_ratio": 1.0,
+            "style_metrics": {
+              "orig_avg_sent_len": 12.4,
+              "recon_avg_sent_len": 12.4,
+              "orig_func_ratio": 0.403,
+              "recon_func_ratio": 0.403,
+              "style_l1_delta": 0.0
+            }
+          }
+        },
+        "analogy_graph": {
+          "condition": "analogy_graph",
+          "llm_mode": "opencode",
+          "reconstructed_text": "Shall I compare thee to a summer's day? Thou art more lovely and more temperate: Rough winds do shake the darling buds of May, And summer's lease hath all too short a date; Sometime too hot the eye of heaven shines, And often is his gold complexion dimm'd; And every fair from fair sometime declines, By chance or nature's changing course untrimm'd.",
+          "kept_count": 38,
+          "pruned_count": 58,
+          "elapsed_ms": 39139.84,
+          "metrics": {
+            "jaccard": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "rouge_l": 1.0,
+            "norm_edit_similarity": 1.0,
+            "js_divergence": 0.0,
+            "tfidf_cosine": 1.0,
+            "pool_copy_ratio": 0.8548,
+            "noise_leak_rate": 0.0,
+            "output_word_ratio": 1.0,
+            "style_metrics": {
+              "orig_avg_sent_len": 12.4,
+              "recon_avg_sent_len": 12.4,
+              "orig_func_ratio": 0.403,
+              "recon_func_ratio": 0.403,
+              "style_l1_delta": 0.0
+            }
+          }
+        }
+      }
+    },
+    {
+      "text_id": "unseen_tidal_clock",
+      "title": "Unseen Control — The Harbor Lock-Keeper",
+      "memorization_confound": false,
+      "params": {
+        "target_density": 0.45,
+        "actual_density": 0.452,
+        "target_coverage": 0.85,
+        "actual_coverage": 0.857,
+        "noise_mode": "semantic_decoy",
+        "pool_mode": "set",
+        "seed": 42,
+        "pool_size": 93,
+        "n_gold_in_pool": 42,
+        "n_noise": 51
+      },
+      "runs": {
+        "random_monkey": {
+          "condition": "random_monkey",
+          "llm_mode": "random",
+          "reconstructed_text": "Dial harbor bolt dock brass lever press balancing tower clockwork. Tide every horizon intake carriage keeper salt channel stepping wet. Against coil kiln surges fresco crucible cog ladle water onto. Hawser drops fulcrum dike catwalk pressure hidden cordage gudgeon lanyard. Soot bell opens hopper vessel winter without lathe ashlar the. Journal sluice chisel knee cylinder curtain when bracket cornice fathom. Funnel drafting drum canal watchman.",
+          "kept_count": 65,
+          "pruned_count": 0,
+          "elapsed_ms": 0.35,
+          "metrics": {
+            "jaccard": 0.3103,
+            "precision": 0.4154,
+            "recall": 0.551,
+            "f1": 0.4737,
+            "rouge_l": 0.1452,
+            "norm_edit_similarity": 0.0615,
+            "js_divergence": 0.5373,
+            "tfidf_cosine": 0.4054,
+            "pool_copy_ratio": 1.0,
+            "noise_leak_rate": 0.5846,
+            "output_word_ratio": 1.102,
+            "style_metrics": {
+              "orig_avg_sent_len": 19.67,
+              "recon_avg_sent_len": 9.29,
+              "orig_func_ratio": 0.288,
+              "recon_func_ratio": 0.062,
+              "style_l1_delta": 0.754
+            }
+          }
+        },
+        "vanilla_llm": {
+          "condition": "vanilla_llm",
+          "llm_mode": "opencode",
+          "reconstructed_text": "When the clock reads midnight, the tide surges against the harbor; winter winds, salt and wet, the watchman rings the brass bell, and the keeper reads the dial, balancing the clockwork before stepping onto the pier. Every cog hidden, quiet.",
+          "kept_count": 93,
+          "pruned_count": 0,
+          "elapsed_ms": 38277.65,
+          "metrics": {
+            "jaccard": 0.5192,
+            "precision": 0.9,
+            "recall": 0.551,
+            "f1": 0.6835,
+            "rouge_l": 0.3434,
+            "norm_edit_similarity": 0.2712,
+            "js_divergence": 0.2631,
+            "tfidf_cosine": 0.7715,
+            "pool_copy_ratio": 1.0,
+            "noise_leak_rate": 0.075,
+            "output_word_ratio": 0.678,
+            "style_metrics": {
+              "orig_avg_sent_len": 19.67,
+              "recon_avg_sent_len": 13.33,
+              "orig_func_ratio": 0.288,
+              "recon_func_ratio": 0.35,
+              "style_l1_delta": 0.384
+            }
+          }
+        },
+        "vector_rag": {
+          "condition": "vector_rag",
+          "llm_mode": "opencode",
+          "reconstructed_text": "Before the winter winds rose, the watchman kept his clockwork vigil upon the tower, winding the dial while caisson, dike and gates held back the surges of water in canal and harbor. The vessel lay wet at the dock, hatch open, its hawser and cordage coiled about the capstan, gunwale low against the pier. Within, bronze and brass melted in crucible and cauldron under pressure; the ladle poured, the lathe turned, the chisel and lever pressed upon the carriage. Through channel and conduit the drain ran, intake and funnel feeding the cylinder; cog and drum, bracket and hopper, rings and kedge all balancing the clock's steady drops without fail. Stepping onto the catwalk beneath the cornice, the keeper, drafting his plans, watched the horizon through a curtain of rain.",
+          "kept_count": 60,
+          "pruned_count": 33,
+          "elapsed_ms": 17687.02,
+          "metrics": {
+            "jaccard": 0.2203,
+            "precision": 0.2737,
+            "recall": 0.5306,
+            "f1": 0.3611,
+            "rouge_l": 0.1702,
+            "norm_edit_similarity": 0.1085,
+            "js_divergence": 0.5403,
+            "tfidf_cosine": 0.6128,
+            "pool_copy_ratio": 0.6899,
+            "noise_leak_rate": 0.2636,
+            "output_word_ratio": 2.186,
+            "style_metrics": {
+              "orig_avg_sent_len": 19.67,
+              "recon_avg_sent_len": 18.43,
+              "orig_func_ratio": 0.288,
+              "recon_func_ratio": 0.341,
+              "style_l1_delta": 0.116
+            }
+          }
+        },
+        "analogy_graph": {
+          "condition": "analogy_graph",
+          "llm_mode": "opencode",
+          "reconstructed_text": "Every midnight, when the tide winds against the river's gates, the tower's brass bell rings. Without soot, the quiet lever reads a wet bolt before the press drops, balancing a ladle and drafting salt into the duct. Thus the lathe's flue opens, and stepping through, the water surges over the tower.",
+          "kept_count": 37,
+          "pruned_count": 56,
+          "elapsed_ms": 20574.29,
+          "metrics": {
+            "jaccard": 0.4754,
+            "precision": 0.7073,
+            "recall": 0.5918,
+            "f1": 0.6444,
+            "rouge_l": 0.3091,
+            "norm_edit_similarity": 0.1695,
+            "js_divergence": 0.2943,
+            "tfidf_cosine": 0.7333,
+            "pool_copy_ratio": 0.902,
+            "noise_leak_rate": 0.1373,
+            "output_word_ratio": 0.864,
+            "style_metrics": {
+              "orig_avg_sent_len": 19.67,
+              "recon_avg_sent_len": 17.0,
+              "orig_func_ratio": 0.288,
+              "recon_func_ratio": 0.353,
+              "style_l1_delta": 0.201
+            }
+          }
+        }
+      }
+    }
+  ]
+}

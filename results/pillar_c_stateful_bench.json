@@ -1,0 +1,69 @@
+{
+  "c1_mixed_utterance": [
+    {
+      "condition": "naive_vector_rag",
+      "n_queries": 24,
+      "empty_rate": 0.0,
+      "stale_leak_rate": 0.6667,
+      "gold_recall_at_3": 1.0,
+      "false_update_rate": null,
+      "avg_tokens_saved_pct": 87.1
+    },
+    {
+      "condition": "no_frontier_uot",
+      "n_queries": 24,
+      "empty_rate": 0.0,
+      "stale_leak_rate": 0.6667,
+      "gold_recall_at_3": 0.9583,
+      "false_update_rate": null,
+      "avg_tokens_saved_pct": 81.3
+    },
+    {
+      "condition": "unsplit_critic",
+      "n_queries": 24,
+      "empty_rate": 0.0417,
+      "stale_leak_rate": 0.4583,
+      "gold_recall_at_3": 0.8333,
+      "false_update_rate": null,
+      "avg_tokens_saved_pct": 91.5
+    },
+    {
+      "condition": "stateful_4stage_uot",
+      "n_queries": 24,
+      "empty_rate": 0.0,
+      "stale_leak_rate": 0.0,
+      "gold_recall_at_3": 0.9583,
+      "false_update_rate": 0.0417,
+      "avg_tokens_saved_pct": 84.4
+    }
+  ],
+  "c2_compiler_undo": {
+    "detected_rules": [
+      "L001",
+      "L002",
+      "L004",
+      "L006",
+      "L007",
+      "SYS-KEY-COLLISION",
+      "SYS-STALE-GRAPH"
+    ],
+    "diagnostics_count": 14,
+    "questions_count": 8,
+    "collateral_damage_rate": 0.0,
+    "cascade_rollback_recovery": 1.0
+  },
+  "c3_doc_type_prior": [
+    {
+      "condition": "no_doc_prior",
+      "n_queries": 10,
+      "design_mrr": 0.6,
+      "design_top1_rate": 0.2
+    },
+    {
+      "condition": "with_doc_prior",
+      "n_queries": 10,
+      "design_mrr": 0.9,
+      "design_top1_rate": 0.8
+    }
+  ]
+}

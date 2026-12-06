@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Analogy Engine v3.0 // Stateful Memory Compiler &amp; KL-UOT Observatory</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-dot"></div>
+    <div>
+      <h1>ANALOGY ENGINE <span style="color:var(--cyan);">v3.0</span></h1>
+      <span>Stateful Memory Compiler · KL-UOT Pruner · 3-Pillar Benchmark</span>
+    </div>
+  </div>
+  <nav class="nav-tabs" role="tablist">
+    <button type="button" class="tab-btn" data-tab="playground" aria-pressed="true">01 / PLAYGROUND</button>
+    <button type="button" class="tab-btn" data-tab="compiler" aria-pressed="false">02 / COMPILER &amp; DOCTOR</button>
+    <button type="button" class="tab-btn" data-tab="core" aria-pressed="false">03 / PILLAR A · GRAPH</button>
+    <button type="button" class="tab-btn" data-tab="monkey" aria-pressed="false">04 / PILLAR B · MONKEY</button>
+    <button type="button" class="tab-btn" data-tab="pillarc" aria-pressed="false">05 / PILLAR C &amp; SCOPE</button>
+  </nav>
+  <div class="hdr-badges">
+    <span class="badge ok" id="hdr-llm-badge">OFFLINE PURE-MATH</span>
+    <span class="badge">SLAY HACKS 2026</span>
+  </div>
+</header>
+
+<main>
+  <!-- ==================== TAB 1: PLAYGROUND ==================== -->
+  <section id="tab-playground" class="tab-panel">
+    <div class="row" style="justify-content:space-between;margin-bottom:12px;">
+      <div class="row" id="pg-presets"></div>
+      <div class="row">
+        <button type="button" class="btn primary" id="btn-pg-run">RUN KL-UOT PRUNER</button>
+        <button type="button" class="btn ghost" id="btn-pg-toggle-edit">EDIT QUERY / CHUNKS</button>
+      </div>
+    </div>
+
+    <div class="kpi-strip">
+      <div class="kpi"><div class="lbl">Prompt Tokens Saved</div><div class="val ok-txt" id="pg-kpi-saved">--</div><div class="sub" id="pg-kpi-tok">0 -> 0 tokens</div></div>
+      <div class="kpi"><div class="lbl">Kept / Pruned Chunks</div><div class="val cyan-txt" id="pg-kpi-kept">--</div><div class="sub">False analogies dropped</div></div>
+      <div class="kpi"><div class="lbl">DUAL-RANK Confidence</div><div class="val" id="pg-kpi-conf">--</div><div class="sub">Sinkhorn potential gap</div></div>
+      <div class="kpi"><div class="lbl">KL Slack (<span style="text-transform:none">&#961;</span>) Regime</div><div class="val warn-txt" id="pg-kpi-rho">0.18</div><div class="sub" id="pg-kpi-regime">Strict Unbalanced Pruning</div></div>
+    </div>
+
+    <div class="grid-2">
+      <div class="panel">
+        <div class="panel-title">
+          <span>60fps KL-UOT Transport &amp; Mass Pruning</span>
+          <span class="mono" style="color:var(--cyan);text-transform:none;">Drag &#961; for live phase transition</span>
+        </div>
+        <div class="canvas-wrap"><canvas id="pg-canvas"></canvas></div>
+        <div style="margin-top:10px;">
+          <div class="row" style="justify-content:space-between;">
+            <label for="pg-rho" style="margin:0;">KL Marginal Slack &#961;: <strong id="pg-rho-val" class="cyan-txt">0.18</strong></label>
+            <span class="muted" id="pg-phase-note">Low &#961; drops distractor mass; high &#961; (&gt;2.0) approaches Balanced OT (forces noisy matches).</span>
+          </div>
+          <input id="pg-rho" type="range" min="0.05" max="4.00" step="0.05" value="0.18">
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">
+          <span>Chunk Retention Decisions</span>
+          <span class="mono">3-Line OSS SDK</span>
+        </div>
+        <div id="pg-chunks-list" style="max-height:255px;overflow-y:auto;"></div>
+        <div class="panel-title" style="margin-top:10px;">
+          <span>Drop-In Python Middleware</span>
+          <button type="button" class="btn ghost" id="btn-pg-copy" style="padding:5px 12px;">COPY</button>
+        </div>
+        <div class="code-box" id="pg-sdk-code">from analogy_bench import prune_rag_context
+res = prune_rag_context(query, chunks, rho=0.18)
+clean_context = res["kept_chunks"]  # noise pruned</div>
+      </div>
+    </div>
+
+    <div class="panel" id="pg-editor" hidden style="margin-top:14px;">
+      <div class="panel-title"><span>Custom RAG Query &amp; Candidate Chunks (1 per line)</span></div>
+      <label for="pg-query-in">Query</label>
+      <input id="pg-query-in" type="text">
+      <label for="pg-chunks-in">Candidate Chunks (one per line)</label>
+      <textarea id="pg-chunks-in" rows="5"></textarea>
+    </div>
+
+    <!-- Stateful Read/Write Split & 4-Stage Pipeline -->
+    <div class="panel" style="margin-top:20px;">
+      <div class="panel-title">
+        <span>Stateful Read/Write Split &amp; 4-Stage Pipeline (EN/JA Cross-Lingual)</span>
+        <div class="row" id="sp-presets"></div>
+      </div>
+      <div class="row" style="margin-bottom:12px;">
+        <input id="sp-utterance" type="text" style="flex:1;" value="Project Helios is finished. What real-time audio pipeline should I build next?">
+        <button type="button" class="btn primary" id="btn-sp-run">RUN 4-STAGE PRUNER</button>
+      </div>
+      <div id="sp-meta" class="row" style="margin-bottom:10px;"></div>
+      <div id="sp-results" class="grid-eq"></div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 2: COMPILER & DOCTOR ==================== -->
+  <section id="tab-compiler" class="tab-panel" hidden>
+    <div class="row" style="justify-content:space-between;margin-bottom:12px;">
+      <div class="tagline-banner" style="margin:0;">Compile State &rarr; Split Read/Write &rarr; Route Active Frontier &rarr; 100% Cascade Undo</div>
+      <div class="row">
+        <button type="button" class="btn primary" id="btn-mem-compile">COMPILE &amp; LINT</button>
+        <button type="button" class="btn ghost" id="btn-mem-reset">RESET DEMO GRAPH</button>
+      </div>
+    </div>
+
+    <div class="kpi-strip">
+      <div class="kpi"><div class="lbl">Active Frontier</div><div class="val ok-txt" id="mem-kpi-active">--</div><div class="sub">Live searchable nodes</div></div>
+      <div class="kpi"><div class="lbl">Closed (DONE/CLIP)</div><div class="val rose-txt" id="mem-kpi-closed">--</div><div class="sub">Excluded from current recall</div></div>
+      <div class="kpi"><div class="lbl">Dormant (V_time)</div><div class="val warn-txt" id="mem-kpi-dormant">--</div><div class="sub">Reversible stale timeout</div></div>
+      <div class="kpi"><div class="lbl">Diagnostics / VoI Qs</div><div class="val cyan-txt" id="mem-kpi-diag">--</div><div class="sub">Deterministic L001-L007 &amp; SYS-*</div></div>
+    </div>
+
+    <div class="grid-2">
+      <div class="panel">
+        <div class="panel-title"><span>Bi-Temporal Frontier Nodes (MemFSM 2-Bit)</span></div>
+        <div id="mem-nodes-table" style="max-height:360px;overflow:auto;">Loading...</div>
+        <div class="panel-title" style="margin-top:16px;"><span>Operation Audit Log &amp; 100% Cascade Undo</span></div>
+        <div id="mem-ops-log" style="max-height:200px;overflow:auto;">No operations yet.</div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title"><span>Compiler Diagnostics &amp; VoI Doctor Questions</span></div>
+        <div id="mem-diag-badges" class="row" style="margin-bottom:12px;"></div>
+        <div id="mem-questions-list" style="max-height:320px;overflow:auto;"></div>
+        <div class="panel-title" style="margin-top:16px;"><span>ExpeL Promotion Queue &amp; MOC Candidates</span></div>
+        <div id="mem-promotion-list" style="max-height:200px;overflow:auto;"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 3: PILLAR A ==================== -->
+  <section id="tab-core" class="tab-panel" hidden>
+    <div class="row" style="justify-content:space-between;margin-bottom:12px;">
+      <div class="row">
+        <select id="a-family" style="width:auto;">
+          <option value="A2">A2 — False Analogy Rejection (Decoys)</option>
+          <option value="A1">A1 — Cross-Domain Structural Mapping</option>
+          <option value="A3">A3 — Multi-Mechanism Synthesis</option>
+          <option value="A5">A5 — Held-Out Policy Transfer (Blind Test)</option>
+        </select>
+        <select id="a-split" style="width:auto;">
+          <option value="blind_test">blind_test (Held-out)</option>
+          <option value="showcase">showcase (Demo)</option>
+          <option value="dev">dev (Development)</option>
+        </select>
+        <label style="margin:0 4px;">Seed <input id="a-seed" type="number" value="42" min="1" max="9999" style="width:68px;display:inline-block;"></label>
+        <label style="margin:0 4px;">Budget <input id="a-budget" type="number" value="16" min="4" max="40" style="width:60px;display:inline-block;"></label>
+        <label style="margin:0 4px;">Decoys <input id="a-decoys" type="number" value="3" min="1" max="6" style="width:54px;display:inline-block;"></label>
+      </div>
+      <div class="row">
+        <button type="button" class="btn primary" id="btn-a-run">RUN PILLAR A</button>
+        <button type="button" class="btn" id="btn-a-sweep">BUDGET SWEEP</button>
+        <button type="button" class="btn ghost" id="btn-a-export">EXPORT JSON</button>
+      </div>
+    </div>
+
+    <div class="kpi-strip">
+      <div class="kpi"><div class="lbl">Analogy Graph Success@Budget</div><div class="val ok-txt" id="kpi-a-succ">--</div><div class="sub" id="kpi-a-succ-sub">Awaiting run</div></div>
+      <div class="kpi"><div class="lbl">False Adoption Rate</div><div class="val" id="kpi-a-far">--</div><div class="sub">0.00 = zero decoys</div></div>
+      <div class="kpi"><div class="lbl">Vector Sim Baseline</div><div class="val rose-txt" id="kpi-a-vec">--</div><div class="sub">Surface-similarity trap</div></div>
+      <div class="kpi"><div class="lbl">First Valid Cost</div><div class="val cyan-txt" id="kpi-a-cost">--</div><div class="sub">Steps to first valid twin</div></div>
+    </div>
+
+    <div class="grid-2">
+      <div class="panel">
+        <div class="panel-title">
+          <span>60fps Slime-Mold Search Trace (Zero Ground-Truth Leakage)</span>
+          <div class="row">
+            <select id="a-trace-solver" style="width:auto;padding:6px 10px;font-size:13px;">
+              <option value="analogy_graph">analogy_graph (KL-UOT)</option>
+              <option value="vector_sim">vector_sim (Surface Trap)</option>
+              <option value="ablation_no_uot">ablation_no_uot</option>
+              <option value="ablation_no_hubs">ablation_no_hubs</option>
+              <option value="random_bfs">random_bfs</option>
+              <option value="exact_solver">exact_solver</option>
+            </select>
+            <button type="button" class="btn ghost" id="btn-a-play" style="padding:4px 10px;">PLAY</button>
+            <button type="button" class="btn ghost" id="btn-a-step" style="padding:4px 10px;">STEP</button>
+          </div>
+        </div>
+        <div class="canvas-wrap"><canvas id="a-canvas"></canvas></div>
+        <div class="row" style="justify-content:space-between;margin-top:8px;">
+          <span class="mono" id="a-trace-step-label" style="color:var(--cyan);">Step 0 / 0</span>
+          <span class="mono muted" id="a-trace-reason">--</span>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title"><span>6-Solver Comparison &amp; Multi-Seed Curve</span></div>
+        <div id="a-table-wrap" style="overflow-x:auto;margin-bottom:10px;"></div>
+        <svg id="a-curve-svg" viewBox="0 0 460 190" style="width:100%;height:auto;background:#04070e;border:1px solid var(--border);border-radius:8px;"></svg>
+        <div id="a-curve-legend" class="chart-legend"></div>
+      </div>
+    </div>
+
+    <!-- Adaptive Report-and-Run + Adversarial GAN -->
+    <div class="grid-2" style="margin-top:20px;">
+      <div class="panel">
+        <div class="panel-title">
+          <span>Adaptive Report-and-Run (arXiv:2612.03886) vs Dijkstra</span>
+          <button type="button" class="btn primary" id="btn-rr-run">RUN ADAPTIVE R&amp;R</button>
+        </div>
+        <div id="rr-bench-table" style="overflow-x:auto;">Loading Adaptive R&amp;R benchmark...</div>
+        <div id="rr-adaptive-summary" style="margin-top:10px;"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">
+          <span>Adversarial Discriminator vs Generator (5x Feedback)</span>
+          <button type="button" class="btn" id="btn-adv-run">RUN ADVERSARIAL GAN</button>
+        </div>
+        <div id="adv-meta" class="muted" style="margin-bottom:8px;"></div>
+        <div id="adv-candidates" style="max-height:240px;overflow:auto;"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 4: PILLAR B ==================== -->
+  <section id="tab-monkey" class="tab-panel" hidden>
+    <div class="row" style="justify-content:space-between;margin-bottom:12px;">
+      <div class="row">
+        <select id="b-corpus" style="width:auto;max-width:310px;"></select>
+        <span id="b-confound-badge"></span>
+        <label style="margin:0 4px;">Density <strong id="b-density-val">0.50</strong> <input id="b-density" type="range" min="0.20" max="0.90" step="0.05" value="0.50" style="width:90px;vertical-align:middle;"></label>
+        <label style="margin:0 4px;">Coverage <strong id="b-coverage-val">0.85</strong> <input id="b-coverage" type="range" min="0.30" max="1.00" step="0.05" value="0.85" style="width:90px;vertical-align:middle;"></label>
+        <select id="b-llm-mode" style="width:auto;">
+          <option value="offline_structural">Offline Pure-Math (KL-UOT)</option>
+          <option value="opencode">OpenCode CLI</option>
+          <option value="local8000">Local OpenAI-Compatible (:8000)</option>
+          <option value="gemini">Gemini API</option>
+          <option value="openai">OpenAI API</option>
+        </select>
+      </div>
+      <div class="row">
+        <button type="button" class="btn primary" id="btn-b-run">RUN MONKEY</button>
+        <button type="button" class="btn" id="btn-b-sweep">DENSITY SWEEP</button>
+        <button type="button" class="btn" id="btn-b-contam">RUN CONTAMINATION AUDIT</button>
+        <button type="button" class="btn ghost" id="btn-b-reveal">REVEAL ORIGINAL TEXT</button>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="panel">
+        <div class="panel-title">
+          <span>Anonymized Pool &amp; Reconstructed Outputs</span>
+          <span class="mono" id="b-trace-summary" style="color:var(--ok);">--</span>
+        </div>
+        <div class="tagline-banner">The monkey doesn't type randomly anymore. It searches for structure.</div>
+        <div id="b-pool-tokens" class="mono" style="font-size:13px;padding:12px;background:#04070e;border:1px solid var(--border);border-radius:10px;max-height:92px;overflow-y:auto;margin-bottom:12px;"></div>
+        <div id="b-original-box" hidden style="margin-bottom:12px;padding:12px 14px;background:rgba(16,185,129,0.12);border-left:4px solid var(--ok);border-radius:8px;font-size:14px;">
+          <strong class="ok-txt">Original Ground-Truth Passage:</strong>
+          <div id="b-original-text" style="margin-top:3px;"></div>
+        </div>
+        <div class="grid-eq" id="b-outputs"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">
+          <span>Individual Metrics &amp; Density Curve</span>
+          <select id="b-metric-select" style="width:auto;padding:6px 10px;font-size:13px;">
+            <option value="noise_leak_rate">Noise Leak Rate (Lower Better)</option>
+            <option value="f1">Lexical F1</option>
+            <option value="rouge_l">ROUGE-L</option>
+            <option value="js_divergence">JS Divergence</option>
+          </select>
+        </div>
+        <div id="b-metrics-table" style="overflow-x:auto;margin-bottom:10px;"></div>
+        <svg id="b-curve-svg" viewBox="0 0 460 190" style="width:100%;height:auto;background:#04070e;border:1px solid var(--border);border-radius:8px;"></svg>
+        <div id="b-curve-legend" class="chart-legend"></div>
+        <div id="b-contam-result" style="margin-top:10px;"></div>
+      </div>
+    </div>
+
+    <!-- RMU 3B + Story Compiler vs Frontier & Rust TurboQuant 4-Bit -->
+    <div class="panel" style="margin-top:20px;">
+      <div class="panel-title">
+        <span>Causal Proof II: RMU Weight-Edited Unlearning (Qwen2.5-3B) + Story Compiler vs Frontier LLMs &amp; Rust TurboQuant 4-Bit</span>
+        <span class="mono ok-txt" id="rmu-meta">Loading RMU 3B &amp; TurboQuant...</span>
+      </div>
+      <div class="kpi-strip" style="margin-bottom:12px;">
+        <div class="kpi"><div class="lbl">Claudius / Verbatim Recall</div><div class="val ok-txt" id="rmu-kpi-forget">0%</div><div class="sub">RMU layers 5-7 MLP (80 steps)</div></div>
+        <div class="kpi"><div class="lbl">Court-Drama &amp; BST Fluency</div><div class="val cyan-txt" id="rmu-kpi-retain">100%</div><div class="sub">Retain MSE 0.0696</div></div>
+        <div class="kpi"><div class="lbl">RMU 3B + Compiler (p=0.4)</div><div class="val ok-txt" id="rmu-kpi-beat">0.5568</div><div class="sub">Beats Claude Sonnet (0.5300)</div></div>
+        <div class="kpi"><div class="lbl">Rust TurboQuant 4-Bit</div><div class="val cyan-txt" id="rmu-kpi-tq">7.88&times; · 290&mu;s</div><div class="sub">Recall@10 = 0.9380 (964 notes)</div></div>
+      </div>
+      <div class="grid-2" style="margin-bottom:10px;">
+        <div>
+          <svg id="rmu-curve-svg" viewBox="0 0 460 190" style="width:100%;height:auto;background:#04070e;border:1px solid var(--border);border-radius:8px;"></svg>
+          <div id="rmu-curve-legend" class="chart-legend"></div>
+        </div>
+        <div id="rmu-sanity-wrap" style="display:flex;flex-direction:column;gap:8px;max-height:240px;overflow:auto;"></div>
+      </div>
+    </div>
+
+    <!-- Gemma-4 Task Vector Unlearning Proof integrated into Pillar B -->
+    <div class="panel" style="margin-top:20px;">
+      <div class="panel-title">
+        <span>Causal Proof: Task Vector Negation (&#952;'<sub>&#955;</sub> = &#952; &#8722; &#955;&#964;) — Gemma 4 E2B (RTX 5060 Ti 16GB)</span>
+        <span class="mono cyan-txt" id="unlearn-meta">Loading receipt...</span>
+      </div>
+      <div class="grid-2" style="margin-bottom:10px;">
+        <div>
+          <svg id="unlearn-curve-svg" viewBox="0 0 460 190" style="width:100%;height:auto;background:#04070e;border:1px solid var(--border);border-radius:8px;"></svg>
+          <div id="unlearn-curve-legend" class="chart-legend"></div>
+        </div>
+        <div id="unlearn-verbatim-wrap" style="display:flex;flex-direction:column;gap:8px;"></div>
+      </div>
+      <div id="unlearn-table-wrap" style="overflow-x:auto;"></div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 5: PILLAR C & SCOPE ==================== -->
+  <section id="tab-pillarc" class="tab-panel" hidden>
+    <div class="panel" style="margin-bottom:16px;">
+      <div class="panel-title">
+        <span>Pillar C: Stateful Contradiction, Read/Write Split &amp; Safe Undo Benchmark</span>
+        <button type="button" class="btn primary" id="btn-c-run">RUN PILLAR C BENCH</button>
+      </div>
+      <div class="grid-2">
+        <div id="pc-c1-table" style="overflow-x:auto;">Loading Pillar C...</div>
+        <div id="pc-c2-c3-summary"></div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="panel">
+        <div class="panel-title"><span>Saved Live LLM Receipts (Memorization vs Unseen Control)</span></div>
+        <div id="llm-live-receipts" style="overflow-x:auto;">Loading...</div>
+      </div>
+      <div class="panel">
+        <div class="panel-title"><span>Multi-LLM Provider Config &amp; Probe</span></div>
+        <div class="row" style="margin-bottom:8px;">
+          <select id="cfg-provider" style="flex:1;">
+            <option value="offline_structural">offline_structural (Pure-Math Default)</option>
+            <option value="auto">auto (:8000 -&gt; Gemini -&gt; OpenAI -&gt; OpenCode -&gt; Offline)</option>
+            <option value="opencode">opencode (OpenCode CLI)</option>
+            <option value="local8000">local8000 (Local vLLM / OpenAI-Compatible)</option>
+            <option value="gemini">gemini (Gemini API)</option>
+            <option value="openai">openai (OpenAI API)</option>
+          </select>
+          <button type="button" class="btn" id="btn-cfg-save">SAVE</button>
+          <button type="button" class="btn ghost" id="btn-cfg-probe">PROBE</button>
+        </div>
+        <pre id="llm-probe-status" class="code-box" style="max-height:140px;overflow:auto;">Checking...</pre>
+      </div>
+    </div>
+
+    <div class="panel" style="margin-top:16px;">
+      <div class="panel-title"><span>Honest Scope of Claims (v3.0 Methodology Ledger)</span></div>
+      <table class="data">
+        <thead><tr><th>Module / Benchmark</th><th>Implemented &amp; Measured Claim</th><th>Explicitly NOT Claimed</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Memory Compiler &amp; MemFSM</strong></td><td>Deterministic L001-L007/SYS-* lint, 0% collateral damage, 100% cascade undo</td><td>Autonomous destructive edits without user/guard</td></tr>
+          <tr><td><strong>4-Stage Stateful Pruner (Pillar C)</strong></td><td>0% empty rate, 0% stale leak on mixed EN/JA utterances, 78.6% token savings</td><td>Full semantic NLI equivalence on arbitrary prose</td></tr>
+          <tr><td><strong>Pillar A &amp; Adversarial GAN</strong></td><td>1.00 Success@Budget (0.00 FAR) on A1/A2/A3/A5 + 5x human-feedback curriculum</td><td>General real-world AGI reasoning</td></tr>
+          <tr><td><strong>Adaptive Report-and-Run</strong></td><td>Exact APSP parity (0.0 diff), up to 22.88% fewer ops on sparse k-NN, auto-fallback on hubs</td><td>Speedup over C-heapq on hub-heavy graphs</td></tr>
+          <tr><td><strong>Pillar B &amp; Gemma-4 Unlearning</strong></td><td>0% pretraining unseen controls + verbatim recall suppression (ROUGE-L 0.4183 &rarr; 0.0754)</td><td>Complete weight-level erasure of all concepts</td></tr>
+          <tr><td><strong>Qwen2.5-3B RMU &amp; Story Compiler</strong></td><td>Claudius/Hamlet recall 0% while BST &amp; court-drama intact; beats Claude Sonnet at p=0.4 (0.5568 vs 0.5300)</td><td>Unlearning without any retain-set trade-off at p=1.0</td></tr>
+          <tr><td><strong>Rust TurboQuant 4-Bit</strong></td><td>Pure std Rust 4-bit quantizer: 7.876&times; compression, Recall@10=0.9380, 290-510&mu;s CPU</td><td>GPU-scale billion-vector ANN</td></tr>
+          <tr><td><strong>60-Axis Contrastive MLP (Deprecated)</strong></td><td>Tested &amp; honestly rejected: degraded 5&times; noise leak to 0.7500 vs 0.0000 for raw Qwen3 + TurboQuant + doc_type prior</td><td>Shipped in production pipeline</td></tr>
+          <tr><td><strong>Roadmap (Not Yet Implemented)</strong></td><td>Large-scale automated policy distillation across external Mem0 cloud</td><td>Claimed as measured results in v3.0</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<script src="/canvas_viz.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>
