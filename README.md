@@ -77,7 +77,7 @@ pip install -r requirements.txt
 python -m analogy_bench serve
 ```
 
-- Open `http://127.0.0.1:3810/` for the **5-Tab Observatory** (`01 / Playground`, `02 / Compiler & Doctor`, `03 / Pillar A`, `04 / Pillar B`, `05 / Pillar C & Scope`).
+- Starts the **5-Tab Observatory** locally on port `3810` (`01 / Playground`, `02 / Compiler & Doctor`, `03 / Pillar A`, `04 / Pillar B`, `05 / Pillar C & Scope`), or deploy publicly via `render.yaml`.
 - Run all unit & integration tests: `python -m unittest discover -s tests -v` (**24/24 passing**).
 - Reproduce Pillar C benchmark: `python -m analogy_bench bench-c --out results/pillar_c_stateful_bench.json`.
 - Includes `render.yaml` for 1-click Render deployment.
