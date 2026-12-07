@@ -187,15 +187,15 @@ def run_pillar_c_suite() -> dict[str, Any]:
     # C4: Same-Store Multi-Turn Persistence (Update -> Query -> Undo -> Re-Query)
     p_store, p_nodes, p_edges, _ = build_public_memory_graph()
     target_query = "What active thermal fluid or AudioPipeline projects are still WIP?"
-    c4_close = p_store.close_entry("borealis_sim", reason="c4_user_done")
-    c4_op_id = c4_close["id"] if c4_close else ""
+    c4_op = p_store.apply_operation("close_done", ["borealis_sim"], reason="c4_user_done")
+    c4_op_id = c4_op["op_id"] if c4_op else ""
     t2 = stateful_prune(target_query, p_nodes, frontier=p_store, edges=p_edges, rho=0.45, enable_split=True, enable_frontier=True)
     t2_keys = [x["key"] for x in t2["kept"]]
     turn2_excluded_borealis = "borealis_sim" not in t2_keys
     turn2_kept_audio = "audio_graph_main" in t2_keys
 
     if c4_op_id:
-        p_store.revoke(c4_op_id)
+        p_store.revoke_op(c4_op_id)
     t4 = stateful_prune(target_query, p_nodes, frontier=p_store, edges=p_edges, rho=0.45, enable_split=True, enable_frontier=True)
     t4_keys = [x["key"] for x in t4["kept"]]
     turn4_restored_borealis = "borealis_sim" in t4_keys
