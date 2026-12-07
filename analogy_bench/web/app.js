@@ -532,18 +532,21 @@
 
   // ===== Init =====
   (async () => {
-    // Render presets in both Focus and Workbench
-    if ($('f-presets')) {
-      $('f-presets').innerHTML = PRESETS.map((p, i) =>
-        `<button type="button" class="focus-preset-link ${i === 0 ? 'active' : ''}" data-preset="${p.id}">${esc(p.label)}</button>`
+    function selectPreset(pid) {
+      const p = PRESETS.find((x) => x.id === pid);
+      if (!p) return;
+      document.querySelectorAll('[data-preset]').forEach((x) => {
+        x.classList.toggle('active', x.dataset.preset === pid);
+      });
+      runUnifiedPipeline(p.text, { applyUpdates: true });
+    }
+
+    if ($('hdr-presets')) {
+      $('hdr-presets').innerHTML = PRESETS.map((p, i) =>
+        `<button type="button" class="scenario-pill ${i === 0 ? 'active' : ''}" data-preset="${p.id}">${esc(p.label)}</button>`
       ).join('');
-      $('f-presets').querySelectorAll('button').forEach((b) => {
-        b.addEventListener('click', () => {
-          const p = PRESETS.find((x) => x.id === b.dataset.preset);
-          if (!p) return;
-          $('f-presets').querySelectorAll('button').forEach((x) => x.classList.toggle('active', x === b));
-          runUnifiedPipeline(p.text, { applyUpdates: true });
-        });
+      $('hdr-presets').querySelectorAll('button').forEach((b) => {
+        b.addEventListener('click', () => selectPreset(b.dataset.preset));
       });
     }
     if ($('wb-presets')) {
@@ -551,12 +554,7 @@
         `<button type="button" class="btn sm ${i === 0 ? 'active' : ''}" data-preset="${p.id}">${esc(p.label)}</button>`
       ).join('');
       $('wb-presets').querySelectorAll('button').forEach((b) => {
-        b.addEventListener('click', () => {
-          const p = PRESETS.find((x) => x.id === b.dataset.preset);
-          if (!p) return;
-          $('wb-presets').querySelectorAll('button').forEach((x) => x.classList.toggle('active', x === b));
-          runUnifiedPipeline(p.text, { applyUpdates: true });
-        });
+        b.addEventListener('click', () => selectPreset(b.dataset.preset));
       });
     }
 
