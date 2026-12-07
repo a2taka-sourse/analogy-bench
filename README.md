@@ -1,5 +1,8 @@
 # Analogy Engine v3.0 // Stateful Memory Compiler, KL-UOT Pruner & 3-Pillar Benchmark
 
+**Try it:** https://analogy-bench.onrender.com/ · 
+**Demo video:** https://www.youtube.com/watch?v=Kz05jxiPIyQ 
+
 > **"The problem with AI memory isn't context size — it's order of operations: Compile State -> Split Read/Write -> Route Active Frontier -> Prune by KL-UOT -> Verify Non-Circularly."**
 
 ![RMU 3B vs Frontier Phase Transition](docs/screenshots/05_monkey_phase_transition.png)
