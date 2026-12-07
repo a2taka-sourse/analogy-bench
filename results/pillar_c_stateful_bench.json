@@ -166,9 +166,9 @@
     }
   ],
   "c4_multiturn_persistence": {
-    "passed": false,
-    "op_id": "op_f4a08473",
-    "turn2_excluded_borealis": false,
+    "passed": true,
+    "op_id": "op_48dac5fe",
+    "turn2_excluded_borealis": true,
     "turn2_kept_audio": true,
     "turn4_restored_borealis": true,
     "turn4_kept_audio": true
