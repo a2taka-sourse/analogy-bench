@@ -155,17 +155,17 @@
       ghosts.push({ title: lastArchivedEntity, content: 'Archived', _archived: true, _dynRet: 0.04 });
     }
 
-    // Spatial coordinates (960 x 310)
+    // Spatial coordinates (960 x 250)
     const keptCoords = [
-      { x: 64, y: 122, anchorX: 430 },
-      { x: 525, y: 196, anchorX: 525 },
-      { x: 110, y: 238, anchorX: 430 },
+      { x: 64, y: 98, anchorX: 430 },
+      { x: 525, y: 162, anchorX: 525 },
+      { x: 110, y: 196, anchorX: 430 },
     ];
     const ghostCoords = [
-      { x: 525, y: 66, anchorX: 525 },
-      { x: 680, y: 138, anchorX: 680 },
-      { x: 255, y: 260, anchorX: 430 },
-      { x: 54, y: 205, anchorX: 250 },
+      { x: 525, y: 52, anchorX: 525 },
+      { x: 685, y: 114, anchorX: 685 },
+      { x: 255, y: 214, anchorX: 430 },
+      { x: 54, y: 168, anchorX: 250 },
     ];
 
     const blurAmount = rho <= 0.6 ? 2.2 : rho <= 1.5 ? 1.1 : 0.3;
@@ -176,7 +176,7 @@
 
     // Primary connecting curve between top 2 kept items
     if (kept.length >= 2) {
-      curves.push(`<path d="M 435 122 C 478 122, 480 196, 518 196" fill="none" stroke="#86868b" stroke-width="1.15" />`);
+      curves.push(`<path d="M 435 98 C 478 98, 480 162, 518 162" fill="none" stroke="#86868b" stroke-width="1.15" />`);
     }
 
     kept.forEach((item, i) => {

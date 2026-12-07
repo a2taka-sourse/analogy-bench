@@ -85,10 +85,50 @@ body.mode-evidence .wordmark .ver {
   opacity: 1;
 }
 
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.scenario-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--surface-subtle);
+  border: 1px solid #ececef;
+}
+
+body.mode-evidence .scenario-toggle {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.scenario-pill {
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font: 500 12px/1 var(--sans);
+  padding: 6px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+  white-space: nowrap;
+}
+
+.scenario-pill:hover { color: var(--ink); }
+.scenario-pill.active {
+  background: #ffffff;
+  color: var(--ink);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
 .nav-links {
   display: flex;
   align-items: center;
-  gap: 28px;
+  gap: 24px;
 }
 
 .nav-link {
@@ -332,8 +372,8 @@ input[type="range"].hairline-slider::-webkit-slider-thumb:hover {
 .focus-metrics {
   display: flex;
   justify-content: center;
-  gap: 72px;
-  margin-top: 38px;
+  gap: 64px;
+  margin-top: 20px;
 }
 
 .focus-metric {
@@ -341,7 +381,7 @@ input[type="range"].hairline-slider::-webkit-slider-thumb:hover {
 }
 
 .focus-metric .num {
-  font: 600 44px/1.05 var(--sans);
+  font: 600 38px/1.05 var(--sans);
   letter-spacing: -0.035em;
   color: var(--ink);
 }

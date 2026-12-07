@@ -15,54 +15,58 @@
     <span>Analogy</span>
     <span class="ver">v3.0</span>
   </div>
-  <nav class="nav-links" role="tablist">
-    <button type="button" class="nav-link" data-view="focus" aria-pressed="true">Focus</button>
-    <button type="button" class="nav-link" data-view="workbench" aria-pressed="false">Workbench</button>
-    <button type="button" class="nav-link" data-view="evidence" aria-pressed="false">Evidence</button>
-  </nav>
-  <span class="nav-meta" id="hdr-status-pill">Zero-GPU · 35/35 Passing</span>
+  <div class="scenario-toggle" id="hdr-presets" role="group" aria-label="Demo scenario"></div>
+  <div class="topbar-right">
+    <nav class="nav-links" role="tablist">
+      <button type="button" class="nav-link" data-view="focus" aria-pressed="true">Focus</button>
+      <button type="button" class="nav-link" data-view="workbench" aria-pressed="false">Workbench</button>
+      <button type="button" class="nav-link" data-view="evidence" aria-pressed="false">Evidence</button>
+    </nav>
+    <span class="nav-meta" id="hdr-status-pill">Zero-GPU · 35/35 Passing</span>
+  </div>
 </header>
 
 <!-- ==================== VIEW 1: FOCUS (Jobs / Dieter Rams Minimal Mode) ==================== -->
 <section id="view-focus" class="view-panel">
   <div class="focus-stage">
-    <p class="muted" style="margin:0 0 28px;font-size:14px;letter-spacing:-0.01em;text-align:center;">Compile state before retrieval &mdash; separate updates from queries, prune distractors with KL-UOT, and undo safely.</p>
-    <form class="focus-prompt-wrap" id="focus-form">
-      <input
-        id="f-utterance"
-        class="focus-input"
-        type="text"
-        autocomplete="off"
-        value="Project Helios is finished. What audio pipeline should I build next?"
-        placeholder="State what changed, then ask what's next..."
-      >
-      <button type="submit" class="focus-run-btn" id="btn-f-run">Run</button>
-    </form>
-
-    <div class="focus-subline" id="f-status-line">
-      <span>Ready</span>
+    <div class="focus-top">
+      <p class="focus-lead">Compile state before retrieval &mdash; separate updates from queries, prune distractors with KL-UOT, and undo safely.</p>
+      <form class="focus-prompt-wrap" id="focus-form">
+        <input
+          id="f-utterance"
+          class="focus-input"
+          type="text"
+          autocomplete="off"
+          value="Project Helios is finished. What audio pipeline should I build next?"
+          placeholder="State what changed, then ask what's next..."
+        >
+        <button type="submit" class="focus-run-btn" id="btn-f-run">Run</button>
+      </form>
+      <div class="focus-subline" id="f-status-line">
+        <span>Ready</span>
+      </div>
     </div>
 
-    <div class="focus-presets" id="f-presets"></div>
-
     <div class="optical-field" id="f-field">
-      <svg class="optical-svg" id="f-svg" viewBox="0 0 960 310" preserveAspectRatio="none"></svg>
+      <svg class="optical-svg" id="f-svg" viewBox="0 0 960 270" preserveAspectRatio="none"></svg>
       <div id="f-nodes"></div>
     </div>
 
-    <div class="focus-slider-wrap">
-      <div class="focus-slider-lbl">&#961; <span id="f-rho-val">0.18</span></div>
-      <input id="f-rho" class="hairline-slider" type="range" min="0.05" max="3.00" step="0.05" value="0.18">
-    </div>
-
-    <div class="focus-metrics">
-      <div class="focus-metric">
-        <div class="num" id="f-metric-saved">--</div>
-        <div class="cap">noise removed</div>
+    <div class="focus-bottom">
+      <div class="focus-slider-wrap">
+        <div class="focus-slider-lbl">&#961; <span id="f-rho-val">0.18</span></div>
+        <input id="f-rho" class="hairline-slider" type="range" min="0.05" max="3.00" step="0.05" value="0.18">
       </div>
-      <div class="focus-metric">
-        <div class="num" id="f-metric-stale">0%</div>
-        <div class="cap">stale memory</div>
+
+      <div class="focus-metrics">
+        <div class="focus-metric">
+          <div class="num" id="f-metric-saved">--</div>
+          <div class="cap">noise removed</div>
+        </div>
+        <div class="focus-metric">
+          <div class="num" id="f-metric-stale">0%</div>
+          <div class="cap">stale memory</div>
+        </div>
       </div>
     </div>
   </div>
