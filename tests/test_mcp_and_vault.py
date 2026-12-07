@@ -34,7 +34,7 @@ class TestMCPAndVaultLint(unittest.TestCase):
 
         listed = handle_jsonrpc_request({"jsonrpc": "2.0", "id": 2, "method": "tools/list", "params": {}})
         names = {t["name"] for t in listed["result"]["tools"]}
-        self.assertEqual(names, {"prune_rag_context", "stateful_prune", "lint_markdown_dir", "memory_doctor_status"})
+        self.assertTrue({"prune_rag_context", "stateful_prune", "lint_markdown_dir", "memory_doctor_status", "register_vault", "explain_query", "check_precedent_transfer"}.issubset(names))
 
         called = handle_jsonrpc_request({
             "jsonrpc": "2.0",

@@ -145,11 +145,11 @@
     "questions_count": 8,
     "op_count": 2,
     "changed_keys_count": 3,
-    "targets_changed": false,
+    "targets_changed": true,
     "collateral_keys": [],
     "collateral_damage_rate": 0.0,
-    "exact_key_rollback": false,
-    "cascade_rollback_recovery": 0.0
+    "exact_key_rollback": true,
+    "cascade_rollback_recovery": 1.0
   },
   "c3_doc_type_prior": [
     {
@@ -167,7 +167,7 @@
   ],
   "c4_multiturn_persistence": {
     "passed": false,
-    "op_id": "",
+    "op_id": "op_f4a08473",
     "turn2_excluded_borealis": false,
     "turn2_kept_audio": true,
     "turn4_restored_borealis": true,

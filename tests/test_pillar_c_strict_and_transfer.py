@@ -31,26 +31,26 @@ class TestPillarCStrictAndTransfer(unittest.TestCase):
     def test_persistent_vault_and_explain(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            (root / "proj_a.md").write_text("status: WIP\n#proj:Alpha\nAlpha audio pipeline design.\n", encoding="utf-8")
-            (root / "proj_b.md").write_text("status: WIP\n#proj:Beta\nBeta audio shader pipeline.\n", encoding="utf-8")
+            (root / "Alpha.md").write_text("status: WIP\n#proj:Alpha\nAlpha audio pipeline design.\n", encoding="utf-8")
+            (root / "Beta.md").write_text("status: WIP\n#proj:Beta\nBeta audio shader pipeline.\n", encoding="utf-8")
 
             mgr1 = PersistentVaultManager(root)
             mgr1.sync()
             q1 = mgr1.query("Alpha is finished. What audio pipeline is active?")
-            op_id = q1["applied_ops"][-1]["op_id"]
-            self.assertFalse(mgr1.store.is_active("proj_a"))
-            self.assertTrue(mgr1.store.is_active("proj_b"))
+            op_id = mgr1.store.ops_log[-1]["op_id"]
+            self.assertFalse(mgr1.store.is_active("Alpha"))
+            self.assertTrue(mgr1.store.is_active("Beta"))
 
             # Reload in a brand new manager instance (simulates next conversation)
             mgr2 = PersistentVaultManager(root)
             mgr2.sync()
-            self.assertFalse(mgr2.store.is_active("proj_a"))
+            self.assertFalse(mgr2.store.is_active("Alpha"))
             exp = explain_vault_query(root, "audio pipeline")
-            self.assertTrue(any(x["key"] == "proj_a" for x in exp["dropped_state"]))
-            self.assertTrue(any(x["key"] == "proj_b" for x in exp["kept"]))
+            self.assertTrue(any(x["key"] == "Alpha" for x in exp["dropped_state"]))
+            self.assertTrue(any(x["key"] == "Beta" for x in exp["kept"]))
 
             mgr2.undo(op_id)
-            self.assertTrue(mgr2.store.is_active("proj_a"))
+            self.assertTrue(mgr2.store.is_active("Alpha"))
 
     def test_precedent_transfer_gate_and_benchmark(self) -> None:
         v = check_precedent_transfer(
@@ -58,7 +58,7 @@ class TestPillarCStrictAndTransfer(unittest.TestCase):
             [{"id": "replay", "memory": "replay_capture.py: Horse-racing sim isolated drift by saving input snapshot."}],
         )["verdicts"][0]
         self.assertEqual(v["decision"], "transfer_with_checks")
-        self.assertIn("input_snapshot_pinned", v["unverified_preconditions"])
+        self.assertIn("preprocessing_and_model_version_pinned", v["unverified_preconditions"])
 
         bench = run_transfer_gate_benchmark()
         by_m = {r["method"]: r for r in bench["results"]}

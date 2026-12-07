@@ -148,7 +148,8 @@ class PersistentVaultManager:
     def query(self, utterance: str, top_k: int = 5) -> dict[str, Any]:
         if not self.nodes:
             self.sync()
-        res = stateful_prune(utterance, self.nodes, frontier=self.store, edges=self.edges, top_k=top_k)
+        res = stateful_prune(utterance, self.nodes, frontier=self.store, edges=self.edges)
+        res["kept"] = res["kept"][:top_k]
         self.store.save()
         return res
 
@@ -186,7 +187,8 @@ def explain_vault_query(directory: str | Path, query: str, top_k: int = 5) -> di
     q_tokens = {w.lower() for w in re.findall(r"[A-Za-z0-9_]+|[\u3040-\u30ff\u4e00-\u9fff]{2,}", query) if len(w) >= 2}
 
     naive_top = _naive_vector_top_k(query, mgr.nodes, k=top_k)
-    res = stateful_prune(query, mgr.nodes, frontier=mgr.store, edges=mgr.edges, top_k=top_k, enable_split=False)
+    res = stateful_prune(query, mgr.nodes, frontier=mgr.store, edges=mgr.edges, enable_split=False)
+    res["kept"] = res["kept"][:top_k]
     kept_keys = {x["key"] for x in res["kept"]}
     score_map = {x["key"]: x.get("score", 0.0) for x in res["kept"]}
 
