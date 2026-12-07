@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/style.css?v=32">
 </head>
 <body class="mode-focus">
 <header class="topbar">
@@ -15,7 +15,11 @@
     <span>Analogy</span>
     <span class="ver">v3.0</span>
   </div>
-  <div class="scenario-toggle" id="hdr-presets" role="group" aria-label="Demo scenario"></div>
+  <div class="scenario-toggle" id="hdr-presets" role="group" aria-label="Demo scenario">
+    <button type="button" class="scenario-pill active" data-preset="helios">Helios &rarr; Audio</button>
+    <button type="button" class="scenario-pill" data-preset="borealis">Borealis &rarr; GPU</button>
+    <button type="button" class="scenario-pill" data-preset="ja_pipe">日本語: 旧パイプライン完了</button>
+  </div>
   <div class="topbar-right">
     <nav class="nav-links" role="tablist">
       <button type="button" class="nav-link" data-view="focus" aria-pressed="true">Focus</button>
@@ -277,7 +281,7 @@
   </div>
 </section>
 
-<script src="/canvas_viz.js"></script>
-<script src="/app.js"></script>
+<script src="/canvas_viz.js?v=32"></script>
+<script src="/app.js?v=32"></script>
 </body>
 </html>
