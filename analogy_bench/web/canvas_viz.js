@@ -51,8 +51,8 @@
     constructor(canvasEl) {
       this.canvas = canvasEl;
       this.ctx = canvasEl.getContext('2d');
-      this.nodes = []; // { id, label, sub, status: 'accept'|'prune'|'idle', retention }
-      this.sourceLabel = 'QUERY';
+      this.nodes = [];
+      this.sourceLabel = 'Query';
       this.sourceSub = 'KL-UOT';
       this.particles = [];
       this.t = 0;
@@ -61,14 +61,14 @@
     }
 
     setData({ sourceLabel, sourceSub, nodes }) {
-      this.sourceLabel = sourceLabel || 'QUERY';
+      this.sourceLabel = sourceLabel || 'Query';
       this.sourceSub = sourceSub || '';
       this.nodes = nodes || [];
       this.particles = [];
       this.nodes.forEach((nd, idx) => {
         if (nd.status === 'accept') {
-          for (let k = 0; k < 4; k++) {
-            this.particles.push({ idx, phase: k / 4, speed: 0.006 + (idx % 3) * 0.0015 });
+          for (let k = 0; k < 3; k++) {
+            this.particles.push({ idx, phase: k / 3, speed: 0.0055 + (idx % 3) * 0.0012 });
           }
         }
       });
@@ -85,9 +85,10 @@
 
     draw() {
       const c = this.canvas;
+      if (!c) return;
       const dpr = window.devicePixelRatio || 1;
-      const w = c.clientWidth || 720;
-      const h = c.clientHeight || 390;
+      const w = c.clientWidth || 420;
+      const h = c.clientHeight || 230;
       if (c.width !== Math.round(w * dpr) || c.height !== Math.round(h * dpr)) {
         c.width = Math.round(w * dpr);
         c.height = Math.round(h * dpr);
@@ -97,139 +98,99 @@
       ctx.scale(dpr, dpr);
       ctx.clearRect(0, 0, w, h);
 
-      // Subtle observatory grid
-      ctx.strokeStyle = 'rgba(148, 163, 184, 0.05)';
-      ctx.lineWidth = 1;
-      for (let x = 0; x < w; x += 36) {
-        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
-      }
-      for (let y = 0; y < h; y += 36) {
-        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
-      }
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, w, h);
 
-      const qx = 104;
-      const qy = h / 2;
       const n = this.nodes.length;
-      const cols = n > 6 ? 2 : 1;
-      const rows = Math.max(1, Math.ceil(n / cols));
+      if (!n) {
+        ctx.fillStyle = '#86868b';
+        ctx.font = '13px -apple-system, Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('Run a query to inspect KL-UOT transport mass', w / 2, h / 2);
+        ctx.restore();
+        return;
+      }
 
-      const coords = this.nodes.map((nd, idx) => {
-        const col = cols === 2 ? idx % 2 : 0;
-        const row = cols === 2 ? Math.floor(idx / 2) : idx;
-        const nx = cols === 2 ? w * 0.48 + col * (w * 0.27) : w * 0.65;
-        const padY = 42;
-        const spanY = Math.max(48, h - padY * 2);
-        const ny = rows === 1 ? h / 2 : padY + (row / (rows - 1)) * spanY;
-        return { x: nx, y: ny, nd };
-      });
+      const sx = 64;
+      const sy = h / 2;
+      const tx = w - 155;
+      const padY = 24;
+      const spanY = Math.max(1, h - padY * 2);
 
-      // Draw Bezier transport veins
-      coords.forEach(({ x, y, nd }) => {
+      // Edges
+      this.nodes.forEach((nd, idx) => {
+        const ny = n === 1 ? h / 2 : padY + (idx / (n - 1)) * spanY;
         const isAcc = nd.status === 'accept';
-        const isPru = nd.status === 'prune';
-        ctx.save();
+        const ret = Math.max(0, Math.min(1, Number(nd.retention ?? 0)));
         ctx.beginPath();
-        const cp1x = qx + (x - qx) * 0.45;
-        const cp2x = qx + (x - qx) * 0.55;
-        ctx.moveTo(qx + 36, qy);
-        ctx.bezierCurveTo(cp1x, qy, cp2x, y, x - 112, y);
+        ctx.moveTo(sx + 10, sy);
+        const cx1 = sx + (tx - sx) * 0.42;
+        const cx2 = sx + (tx - sx) * 0.62;
+        ctx.bezierCurveTo(cx1, sy, cx2, ny, tx - 10, ny);
         if (isAcc) {
-          ctx.strokeStyle = 'rgba(16, 185, 129, 0.85)';
-          ctx.lineWidth = Math.max(2, Math.min(5, 1.5 + (nd.retention || 0.8) * 3));
-          ctx.shadowColor = 'rgba(16, 185, 129, 0.55)';
-          ctx.shadowBlur = 10;
-        } else if (isPru) {
-          ctx.strokeStyle = 'rgba(244, 63, 94, 0.35)';
-          ctx.lineWidth = 1.4;
-          ctx.setLineDash([5, 5]);
+          ctx.strokeStyle = `rgba(0, 102, 204, ${0.32 + ret * 0.58})`;
+          ctx.lineWidth = 1.2 + ret * 1.8;
         } else {
-          ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
-          ctx.lineWidth = 1.5;
+          ctx.strokeStyle = 'rgba(210, 210, 215, 0.55)';
+          ctx.lineWidth = 0.85;
         }
         ctx.stroke();
-        ctx.restore();
       });
 
-      // Animate mass particles along accepted veins
-      this.particles.forEach((p) => {
-        p.phase = (p.phase + p.speed) % 1;
-        const tgt = coords[p.idx];
-        if (!tgt) return;
-        const t = p.phase;
-        const x0 = qx + 36, y0 = qy;
-        const x3 = tgt.x - 112, y3 = tgt.y;
-        const x1 = qx + (tgt.x - qx) * 0.45, y1 = y0;
-        const x2 = qx + (tgt.x - qx) * 0.55, y2 = y3;
-        const u = 1 - t;
-        const px = u*u*u*x0 + 3*u*u*t*x1 + 3*u*t*t*x2 + t*t*t*x3;
-        const py = u*u*u*y0 + 3*u*u*t*y1 + 3*u*t*t*y2 + t*t*t*y3;
-        ctx.save();
+      // Flowing subtle particles on kept edges
+      this.particles.forEach((pt) => {
+        pt.phase = (pt.phase + pt.speed) % 1;
+        const nd = this.nodes[pt.idx];
+        if (!nd) return;
+        const ny = n === 1 ? h / 2 : padY + (pt.idx / (n - 1)) * spanY;
+        const u = pt.phase;
+        const inv = 1 - u;
+        const cx1 = sx + (tx - sx) * 0.42;
+        const cx2 = sx + (tx - sx) * 0.62;
+        const px = inv * inv * inv * (sx + 10) + 3 * inv * inv * u * cx1 + 3 * inv * u * u * cx2 + u * u * u * (tx - 10);
+        const py = inv * inv * inv * sy + 3 * inv * inv * u * sy + 3 * inv * u * u * ny + u * u * u * ny;
         ctx.beginPath();
-        ctx.arc(px, py, 3.2, 0, Math.PI * 2);
-        ctx.fillStyle = '#6ee7b7';
-        ctx.shadowColor = '#10b981';
-        ctx.shadowBlur = 10;
+        ctx.arc(px, py, 2.4, 0, Math.PI * 2);
+        ctx.fillStyle = '#0066cc';
         ctx.fill();
-        ctx.restore();
       });
 
-      // Draw Query Hub
-      ctx.save();
-      const pulse = 38 + Math.sin(this.t * 2.5) * 3;
+      // Source node
       ctx.beginPath();
-      ctx.arc(qx, qy, pulse, 0, Math.PI * 2);
-      ctx.strokeStyle = 'rgba(56, 189, 248, 0.25)';
-      ctx.lineWidth = 2;
-      ctx.stroke();
-
-      ctx.beginPath();
-      ctx.arc(qx, qy, 34, 0, Math.PI * 2);
-      ctx.fillStyle = '#0c1c33';
-      ctx.strokeStyle = '#38bdf8';
-      ctx.lineWidth = 2.5;
-      ctx.shadowColor = 'rgba(56, 189, 248, 0.45)';
-      ctx.shadowBlur = 14;
+      ctx.arc(sx, sy, 8, 0, Math.PI * 2);
+      ctx.fillStyle = '#ffffff';
       ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = '#0066cc';
       ctx.stroke();
-      ctx.restore();
 
-      ctx.fillStyle = '#f8fafc';
-      ctx.font = '700 13px "Space Grotesk", sans-serif';
+      ctx.fillStyle = '#1d1d1f';
+      ctx.font = '600 12px -apple-system, Inter, sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText(this.sourceLabel, qx, qy - 3);
-      ctx.fillStyle = '#38bdf8';
-      ctx.font = '600 12px "JetBrains Mono", monospace';
-      ctx.fillText(this.sourceSub, qx, qy + 15);
+      ctx.fillText(this.sourceLabel, sx, sy + 24);
 
-      // Draw candidate cards
-      coords.forEach(({ x, y, nd }) => {
+      // Target nodes
+      this.nodes.forEach((nd, idx) => {
+        const ny = n === 1 ? h / 2 : padY + (idx / (n - 1)) * spanY;
         const isAcc = nd.status === 'accept';
-        const isPru = nd.status === 'prune';
-        const bw = 224, bh = 48;
-        const bx = x - 112, by = y - bh / 2;
-        ctx.save();
-        ctx.fillStyle = isAcc ? 'rgba(6, 78, 59, 0.72)' : isPru ? 'rgba(69, 10, 24, 0.65)' : 'rgba(15, 23, 42, 0.85)';
-        ctx.strokeStyle = isAcc ? '#10b981' : isPru ? '#f43f5e' : '#334155';
-        ctx.lineWidth = isAcc ? 2 : 1.2;
         ctx.beginPath();
-        ctx.roundRect(bx, by, bw, bh, 8);
+        ctx.arc(tx, ny, isAcc ? 5.5 : 4, 0, Math.PI * 2);
+        ctx.fillStyle = '#ffffff';
         ctx.fill();
+        ctx.lineWidth = isAcc ? 2 : 1.2;
+        ctx.strokeStyle = isAcc ? '#0066cc' : '#d2d2d7';
         ctx.stroke();
-        ctx.restore();
 
-        ctx.fillStyle = '#f8fafc';
-        ctx.font = '700 13px "Space Grotesk", sans-serif';
         ctx.textAlign = 'left';
-        const lbl = (nd.label || '').slice(0, 24);
-        ctx.fillText(lbl, bx + 12, by + 20);
-        ctx.fillStyle = isAcc ? '#6ee7b7' : isPru ? '#fda4af' : '#b6c4d9';
-        ctx.font = '600 12px "JetBrains Mono", monospace';
-        ctx.fillText(nd.sub || '', bx + 12, by + 38);
+        ctx.fillStyle = isAcc ? '#1d1d1f' : '#a1a1a6';
+        ctx.font = `${isAcc ? '500' : '400'} 12px -apple-system, Inter, sans-serif`;
+        const lbl = (nd.label || '').slice(0, 21);
+        ctx.fillText(lbl, tx + 13, ny + 4);
       });
 
       ctx.restore();
     }
   }
 
-  window.AnalogyCanvas = { TransportCanvas, unbalancedSinkhornKL };
+  window.AnalogyViz = { unbalancedSinkhornKL, TransportCanvas };
 })();
