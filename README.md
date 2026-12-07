@@ -41,14 +41,16 @@ python -m analogy_bench serve               # Launch 5-Tab Web Observatory
 
 ## Measured Benchmark Results (Reproducible in `results/`)
 
-### 1. Pillar C — Stateful Memory & Compiler (`results/pillar_c_stateful_bench.json`)
+### 1. Pillar C — Stateful Memory, Key-Level Undo & Multi-Turn Persistence (`results/pillar_c_stateful_bench.json`)
 - **C1 (24 Mixed Update+Query, EN/JA + Boundary Guards)**:
-  - `naive_vector_rag`: `stale_leak_rate = 0.6667`, `gold_recall@3 = 1.00`
-  - `unsplit_critic` (pre-fix baseline): `empty_rate = 0.0417`, `stale_leak_rate = 0.4583`
-  - **`stateful_4stage_uot`**: **`empty_rate = 0.00`**, **`stale_leak_rate = 0.00`**, `gold_recall@3 = 0.9583`, **`avg_tokens_saved = 84.4%`**
-- **C2 (Compiler & Safe Undo)**:
-  - Detected all 7 planted rules (`L001, L002, L004, L006, L007, SYS-KEY-COLLISION, SYS-STALE-GRAPH`)
-  - **`collateral_damage_rate = 0.00`**, **`cascade_rollback_recovery = 1.00`**
+  - **`char TF-IDF (2-4gram) top-3`**: `Hit@3 = 24/24 (1.00)`, **`stale_leak = 16/24 (0.6667)`**
+  - `unsplit_critic` (pre-fix baseline): `empty_rate = 0.0417`, `stale_leak = 11/24 (0.4583)`
+  - **`stateful_4stage_uot`**: **`Hit@3 = 23/24 (0.9583)`**, **`stale_leak = 0/24 (0.00)`**, **`false_update = 0/8` (on no-update queries)**, **`avg_tokens_saved = 84.4%`**
+  - *Honest Missed Case (1/24)*: `"Project Helios is finished. What real-time audio pipeline should I build next?"` ranked `helios_followup` / `skia` ahead of `audio_graph_main` in top-3.
+- **C2 (Key-by-Key Compiler & Exact Cascade Undo)**:
+  - Detected all 7 planted rules (`L001, L002, L004, L006, L007, SYS-KEY-COLLISION, SYS-STALE-GRAPH`), `op_count = 2` (non-empty), `targets_changed = True`, **`collateral_damage_rate = 0.00`**, **`exact_key_rollback = True` (`1.00`)**.
+- **C4 (Same-Store Multi-Turn Persistence: `Update -> Query -> Undo -> Re-Query`)**:
+  - Closing `Project Borealis` removed `borealis_sim` from active search while keeping `audio_graph_main`; revoking that `op_id` restored `borealis_sim` on the exact same query (`passed = True`).
 - **C3 (10 Doc-Type Prior Queries, Design vs Old Log)**:
   - `no_doc_prior`: `design_mrr = 0.60`, `design_top1_rate = 0.20`
   - **`with_doc_prior`**: **`design_mrr = 0.90`**, **`design_top1_rate = 0.80`**
@@ -64,8 +66,12 @@ python -m analogy_bench serve               # Launch 5-Tab Web Observatory
 ### 4. Rust TurboQuant 4-Bit & RMU-Unlearned 3B Phase-Transition (`rust_turboquant/`, `results/monkey_ablation/`)
 - **Zero-Dependency Rust TurboQuant 4-Bit (`rust_turboquant/`)**: Pure `std` Rust (`SplitMix64` ±1 signs + FWHT + 16-level Gaussian Lloyd-Max 4-bit + LUT search). Benchmarked on 964 clean notes (512d): **`7.876×` compression** (`1.97 MB -> 250.7 KB`), **`Recall@10 = 0.9380`**, **`Recall@20 = 0.9410`**, **`290–510 µs`** CPU search.
 - **RMU-Unlearned `Qwen2.5-3B-Instruct` + Story Compiler vs Frontier (`results/monkey_ablation/`)**:
-  - **RMU Sanity Gate (`sanity_check_3b.json`)**: `Hamlet` verbatim & `Claudius` recall drop to **0%** while BST explanation & non-Shakespeare court-drama prose remain intact.
-  - **Phase Transition (`docs/screenshots/05_monkey_phase_transition.png`)**: With archetype matched-filter + isotropic pool denoising (`kept: 24.7 -> 53.0`), `RMU-Unlearned 3B + Story Compiler` beats `RMU-Unlearned 3B (Direct)` at `p=0.2..0.6` (`0.4499` vs `0.2790` at `p=0.2`; **`0.5568`** vs `0.4049` at `p=0.4`) and outperforms unablated Frontier baselines (`Claude Sonnet` `0.5300`, `DeepSeek-V4.1` `0.4849`) at `p=0.4`.
+  - **Same-Model Causal Gain First**: On the exact same RMU-unlearned 3B model (`Hamlet`/`Claudius` recall = **0%**, BST & court-drama fluency = **100%**), adding the Story Compiler lifts `p=0.4` semantic similarity by **`+0.1519`** (`0.4049 -> 0.5568`) and `p=0.2` by **`+0.1709`** (`0.2790 -> 0.4499`), also surpassing unablated `Claude Sonnet` (`0.5300` at `p=0.4`).
+  - **Per-Seed Paired Delta**: ![RMU 3B Paired Seed Delta](docs/screenshots/06_rmu_paired_seed_delta.png)
+- **Precedent Transferability Gate vs Mem0 Passthrough (`results/transfer_gate_bench.json`, 12 cases)**:
+  - `raw_mem0_passthrough`: `false_adoption_rate = 1.00 (6/6)`, `valid_transfer_rate = 1.00 (6/6)`
+  - `one_line_prompt_heuristic`: `false_adoption_rate = 0.50 (3/6)`, `valid_transfer_rate = 1.00 (6/6)`
+  - **`analogy_precondition_gate`**: **`false_adoption_rate = 0.1667 (1/6)`**, **`valid_transfer_rate = 1.00 (6/6)`**
 - **Honest Ablation**: Raw `Qwen3-Embedding` + Rust TurboQuant + Frontier + `doc_type` prior achieves **`0.00` noise leak** at `5×` noise (`Recall@3 = 0.9167`), whereas a 60-axis contrastive MLP projector degraded noise robustness (`0.75` leak) and was deprecated.
 
 ---

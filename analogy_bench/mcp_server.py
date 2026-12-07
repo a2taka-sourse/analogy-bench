@@ -1,20 +1,90 @@
-"""Zero-dependency stdio JSON-RPC 2.0 MCP Server for analogy-bench."""
+"""Zero-dependency stdio JSON-RPC 2.0 MCP Server with Persistent Vault support."""
 
 from __future__ import annotations
 
 import json
+import os
 import sys
 from typing import Any
 
 from .memory.pipeline import stateful_prune
 from .pillar_c import build_public_memory_graph
 from .pruner import prune_rag_context
-from .vault_lint import lint_markdown_dir
+from .transfer_gate import check_precedent_transfer
+from .vault_lint import PersistentVaultManager, explain_vault_query, lint_markdown_dir
 
 SERVER_INFO = {"name": "analogy-bench", "version": "3.0.0"}
 PROTOCOL_VERSION = "2024-11-05"
 
+_ACTIVE_VAULT: PersistentVaultManager | None = None
+
+
+def _get_active_vault() -> PersistentVaultManager | None:
+    global _ACTIVE_VAULT
+    if _ACTIVE_VAULT is None:
+        env_dir = os.environ.get("ANALOGY_VAULT_DIR", "").strip()
+        if env_dir:
+            _ACTIVE_VAULT = PersistentVaultManager(env_dir)
+            _ACTIVE_VAULT.sync()
+    return _ACTIVE_VAULT
+
+
 TOOLS = [
+    {
+        "name": "register_vault",
+        "description": "Register and incrementally sync a persistent Markdown/Obsidian vault directory.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {"directory": {"type": "string"}},
+            "required": ["directory"],
+        },
+    },
+    {
+        "name": "vault_query",
+        "description": "Query (and persist state updates in) the registered Markdown/Obsidian vault.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "utterance": {"type": "string"},
+                "top_k": {"type": "integer", "default": 5},
+            },
+            "required": ["utterance"],
+        },
+    },
+    {
+        "name": "vault_undo",
+        "description": "Revoke the latest (or specified) persistent vault state operation and restore prior state.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {"op_id": {"type": "string"}},
+        },
+    },
+    {
+        "name": "explain_query",
+        "description": "Compare naive TF-IDF vs Stateful Frontier + KL-UOT on a vault query with file:line evidence.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "directory": {"type": "string"},
+                "query": {"type": "string"},
+                "top_k": {"type": "integer", "default": 5},
+            },
+            "required": ["directory", "query"],
+        },
+    },
+    {
+        "name": "check_precedent_transfer",
+        "description": "Check whether retrieved Mem0/Vault precedents can safely transfer to a target problem.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "query": {"type": "string"},
+                "candidates": {"type": "array", "items": {"type": "object"}},
+                "current_facts": {"type": "array", "items": {"type": "string"}},
+            },
+            "required": ["query", "candidates"],
+        },
+    },
     {
         "name": "prune_rag_context",
         "description": "Prune noisy or false-analogy RAG chunks using KL-Unbalanced Optimal Transport (KL-UOT).",
@@ -54,13 +124,35 @@ TOOLS = [
     },
     {
         "name": "memory_doctor_status",
-        "description": "Return the current MemFSM demo frontier summary and active/closed/dormant counts.",
+        "description": "Return the active persistent vault status (if registered) or demo MemFSM frontier summary.",
         "inputSchema": {"type": "object", "properties": {}},
     },
 ]
 
 
 def _call_tool(name: str, args: dict[str, Any]) -> dict[str, Any]:
+    global _ACTIVE_VAULT
+    if name == "register_vault":
+        _ACTIVE_VAULT = PersistentVaultManager(str(args["directory"]))
+        return _ACTIVE_VAULT.sync()
+    if name == "vault_query":
+        mgr = _get_active_vault()
+        if mgr is None:
+            raise ValueError("No vault registered. Call register_vault(directory) or set ANALOGY_VAULT_DIR.")
+        return mgr.query(str(args["utterance"]), top_k=int(args.get("top_k", 5)))
+    if name == "vault_undo":
+        mgr = _get_active_vault()
+        if mgr is None:
+            raise ValueError("No vault registered. Call register_vault(directory) or set ANALOGY_VAULT_DIR.")
+        return mgr.undo(op_id=args.get("op_id"))
+    if name == "explain_query":
+        return explain_vault_query(str(args["directory"]), str(args["query"]), top_k=int(args.get("top_k", 5)))
+    if name == "check_precedent_transfer":
+        return check_precedent_transfer(
+            query=str(args["query"]),
+            candidates=list(args["candidates"]),
+            current_facts=list(args.get("current_facts") or []),
+        )
     if name == "prune_rag_context":
         return prune_rag_context(
             query=str(args["query"]),
@@ -78,8 +170,11 @@ def _call_tool(name: str, args: dict[str, Any]) -> dict[str, Any]:
             stale_days=int(args.get("stale_days", 30)),
         )
     if name == "memory_doctor_status":
+        mgr = _get_active_vault()
+        if mgr is not None:
+            return {"mode": "persistent_vault", "directory": str(mgr.root), **mgr.store.to_dict()}
         store, _nodes, _edges, _meta = build_public_memory_graph()
-        return store.to_dict()
+        return {"mode": "demo", **store.to_dict()}
     raise ValueError(f"Unknown tool: {name}")
 
 

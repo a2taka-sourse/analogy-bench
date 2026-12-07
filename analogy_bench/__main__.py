@@ -10,7 +10,8 @@ from .llm_router import probe_all
 from .mcp_server import run_mcp_stdio
 from .pillar_a import run_pillar_a_suite
 from .pillar_c import run_pillar_c_suite
-from .vault_lint import lint_markdown_dir
+from .transfer_gate import run_transfer_gate_benchmark
+from .vault_lint import explain_vault_query, lint_markdown_dir
 from .pillar_b import (
     build_word_pool,
     compute_text_metrics,
@@ -55,6 +56,15 @@ def main() -> int:
     p_lint.add_argument("directory", help="Path to Markdown directory")
     p_lint.add_argument("--stale-days", type=int, default=30)
     p_lint.add_argument("--json", action="store_true", dest="as_json")
+
+    p_exp = sub.add_parser("explain", help="Compare naive TF-IDF vs Stateful Frontier + KL-UOT on a vault query")
+    p_exp.add_argument("directory", help="Path to Markdown directory")
+    p_exp.add_argument("query", help="Search query")
+    p_exp.add_argument("--top-k", type=int, default=5)
+    p_exp.add_argument("--json", action="store_true", dest="as_json")
+
+    p_tr = sub.add_parser("bench-transfer", help="Run Precedent Transferability Gate vs Mem0 passthrough benchmark")
+    p_tr.add_argument("--out", default="results/transfer_gate_bench.json")
 
     sub.add_parser("mcp", help="Run zero-dependency stdio MCP server")
 
@@ -139,6 +149,31 @@ def main() -> int:
             print(f"Diagnostics: {len(res['diagnostics'])} | VoI Questions: {len(res['questions'])}")
             for d in res["diagnostics"][:10]:
                 print(f"  [{d['severity'].upper()}] {d['rule']} {d['name']}: {d['message']}")
+        return 0
+
+    if args.cmd == "explain":
+        res = explain_vault_query(args.directory, args.query, top_k=args.top_k)
+        if args.as_json:
+            print(json.dumps(res, indent=2, ensure_ascii=False))
+        else:
+            print(f"Query: {res['query']} (Vault: {res['directory']})")
+            print("KEPT (Stateful Frontier + KL-UOT):")
+            for r in res["kept"]:
+                print(f"  + {r['rel_path']}:{r['line']} (score={r['score']}) -> {r['snippet']}")
+            print("DROPPED (State DONE/CLIP/DORMANT):")
+            for r in res["dropped_state"][:5]:
+                print(f"  - {r['rel_path']}:{r['line']} [{r['reason']}] -> {r['snippet']}")
+            print("DROPPED (Active but KL-UOT Pruned):")
+            for r in res["dropped_pruned"][:5]:
+                print(f"  ~ {r['rel_path']}:{r['line']} -> {r['snippet']}")
+        return 0
+
+    if args.cmd == "bench-transfer":
+        res = run_transfer_gate_benchmark()
+        out_path = Path(args.out)
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        out_path.write_text(json.dumps(res, indent=2, ensure_ascii=False), encoding="utf-8")
+        print(f"Saved Transfer Gate benchmark ({res['n_cases']} cases) to {out_path}")
         return 0
 
     if args.cmd == "mcp":

@@ -162,6 +162,44 @@ def plot_phase_transition(records: list[dict], out_png: Path) -> None:
     plt.close(fig)
 
 
+def plot_paired_seed_deltas(records: list[dict], out_png: Path) -> None:
+    """Plot per-seed paired delta: sem_sim(3b_ablated_compiler) - sem_sim(3b_ablated_direct)."""
+    by_seed: dict[int, dict[float, dict[str, float]]] = {}
+    for r in records:
+        if r.get("mode") in ("3b_ablated_compiler", "3b_ablated_direct"):
+            by_seed.setdefault(int(r["seed"]), {}).setdefault(float(r["density"]), {})[r["mode"]] = float(r["sem_sim"])
+
+    fig, ax = plt.subplots(figsize=(7.5, 4.5))
+    seed_styles = {42: ("#059669", "o", "Seed 42"), 101: ("#2563eb", "s", "Seed 101"), 2026: ("#d97706", "^", "Seed 2026")}
+    mean_by_p: dict[float, list[float]] = {p: [] for p in DENSITIES}
+    for s, p_map in sorted(by_seed.items()):
+        xs, ys = [], []
+        for p in DENSITIES:
+            pair = p_map.get(p, {})
+            if "3b_ablated_compiler" in pair and "3b_ablated_direct" in pair:
+                d = pair["3b_ablated_compiler"] - pair["3b_ablated_direct"]
+                xs.append(p * 100)
+                ys.append(d)
+                mean_by_p[p].append(d)
+        if xs:
+            c, mk, lbl = seed_styles.get(s, ("#64748b", "o", f"Seed {s}"))
+            ax.plot(xs, ys, color=c, marker=mk, linewidth=1.8, alpha=0.8, label=lbl)
+
+    mxs = [p * 100 for p in DENSITIES if mean_by_p[p]]
+    mys = [float(np.mean(mean_by_p[p])) for p in DENSITIES if mean_by_p[p]]
+    if mxs:
+        ax.plot(mxs, mys, color="#0f172a", linewidth=2.8, linestyle="--", marker="D", label="Mean Paired Delta")
+    ax.axhline(0.0, color="#ef4444", linestyle=":", linewidth=1.4, label="No-Gain Baseline (0.0)")
+    ax.set_xlabel("Target Vocabulary Density p (%)")
+    ax.set_ylabel("Paired Delta (Compiler - Direct)")
+    ax.set_title("RMU-Unlearned 3B: Per-Seed Paired Gain of Story Compiler")
+    ax.grid(alpha=0.3)
+    ax.legend(fontsize=8)
+    plt.tight_layout()
+    plt.savefig(out_png, dpi=180)
+    plt.close(fig)
+
+
 def merge_and_plot(artifact_dir: Path | None = None) -> None:
     records = []
     for fn in ("local_gpu_1_5b_results.jsonl", "local_gpu_3b_results.jsonl", "frontier_monkey_results.jsonl"):
@@ -172,6 +210,8 @@ def merge_and_plot(artifact_dir: Path | None = None) -> None:
                     records.append(json.loads(line))
     out_png = REPO_ROOT / "docs" / "screenshots" / "05_monkey_phase_transition.png"
     plot_phase_transition(records, out_png)
+    delta_png = REPO_ROOT / "docs" / "screenshots" / "06_rmu_paired_seed_delta.png"
+    plot_paired_seed_deltas(records, delta_png)
     if artifact_dir is not None:
         artifact_dir.mkdir(parents=True, exist_ok=True)
         shutil.copy2(out_png, artifact_dir / "monkey_phase_transition.png")

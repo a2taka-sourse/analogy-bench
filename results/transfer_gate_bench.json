@@ -1,0 +1,26 @@
+{
+  "n_cases": 12,
+  "results": [
+    {
+      "method": "raw_mem0_passthrough",
+      "false_adoption_rate": 1.0,
+      "false_adoptions": "6/6",
+      "valid_transfer_rate": 1.0,
+      "valid_transfers": "6/6"
+    },
+    {
+      "method": "one_line_prompt_heuristic",
+      "false_adoption_rate": 0.5,
+      "false_adoptions": "3/6",
+      "valid_transfer_rate": 1.0,
+      "valid_transfers": "6/6"
+    },
+    {
+      "method": "analogy_precondition_gate",
+      "false_adoption_rate": 0.1667,
+      "false_adoptions": "1/6",
+      "valid_transfer_rate": 1.0,
+      "valid_transfers": "6/6"
+    }
+  ]
+}

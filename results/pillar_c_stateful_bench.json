@@ -2,39 +2,133 @@
   "c1_mixed_utterance": [
     {
       "condition": "naive_vector_rag",
+      "baseline_method": "char TF-IDF (2-4gram) top-3",
       "n_queries": 24,
       "empty_rate": 0.0,
       "stale_leak_rate": 0.6667,
+      "stale_leak_count": "16/24",
+      "hit_at_3": 1.0,
+      "hit_at_3_count": "24/24",
+      "recall_at_3": 0.875,
       "gold_recall_at_3": 1.0,
       "false_update_rate": null,
-      "avg_tokens_saved_pct": 87.1
+      "false_update_on_no_update": null,
+      "false_update_count": null,
+      "avg_tokens_saved_pct": 87.1,
+      "missed_cases": []
     },
     {
       "condition": "no_frontier_uot",
+      "baseline_method": "no_frontier_uot",
       "n_queries": 24,
       "empty_rate": 0.0,
       "stale_leak_rate": 0.6667,
+      "stale_leak_count": "16/24",
+      "hit_at_3": 0.9583,
+      "hit_at_3_count": "23/24",
+      "recall_at_3": 0.8542,
       "gold_recall_at_3": 0.9583,
       "false_update_rate": null,
-      "avg_tokens_saved_pct": 81.3
+      "false_update_on_no_update": null,
+      "false_update_count": null,
+      "avg_tokens_saved_pct": 81.3,
+      "missed_cases": [
+        {
+          "utterance": "Project Heliosはリリース済み。ShaderGraphのトポロジカルソート仕様は？",
+          "gold_keys": [
+            "shader_design"
+          ],
+          "kept_top3": [
+            "helios_release",
+            "shader_log",
+            "helios_followup"
+          ]
+        }
+      ]
     },
     {
       "condition": "unsplit_critic",
+      "baseline_method": "unsplit_critic",
       "n_queries": 24,
       "empty_rate": 0.0417,
       "stale_leak_rate": 0.4583,
+      "stale_leak_count": "11/24",
+      "hit_at_3": 0.8333,
+      "hit_at_3_count": "20/24",
+      "recall_at_3": 0.6875,
       "gold_recall_at_3": 0.8333,
       "false_update_rate": null,
-      "avg_tokens_saved_pct": 91.5
+      "false_update_on_no_update": null,
+      "false_update_count": null,
+      "avg_tokens_saved_pct": 91.5,
+      "missed_cases": [
+        {
+          "utterance": "CLI v1 Archiveは終了。SkiaRenderのワーカープール設計は？",
+          "gold_keys": [
+            "skia_thread_pool",
+            "skia_compositor_design"
+          ],
+          "kept_top3": [
+            "skia_old_log"
+          ]
+        },
+        {
+          "utterance": "What latency did Project Helios previously achieve?",
+          "gold_keys": [
+            "helios_release"
+          ],
+          "kept_top3": [
+            "helios_followup",
+            "borealis_sim"
+          ]
+        },
+        {
+          "utterance": "以前のProject Heliosの遅延は何msだった？",
+          "gold_keys": [
+            "helios_release"
+          ],
+          "kept_top3": [
+            "helios_followup",
+            "borealis_sim"
+          ]
+        },
+        {
+          "utterance": "映像レンダラーのコンポジターとフレームバッファ分離設計を教えて",
+          "gold_keys": [
+            "ja_video_renderer"
+          ],
+          "kept_top3": []
+        }
+      ]
     },
     {
       "condition": "stateful_4stage_uot",
+      "baseline_method": "stateful_4stage_uot",
       "n_queries": 24,
       "empty_rate": 0.0,
       "stale_leak_rate": 0.0,
+      "stale_leak_count": "0/24",
+      "hit_at_3": 0.9583,
+      "hit_at_3_count": "23/24",
+      "recall_at_3": 0.8542,
       "gold_recall_at_3": 0.9583,
       "false_update_rate": 0.0417,
-      "avg_tokens_saved_pct": 84.4
+      "false_update_on_no_update": 0.125,
+      "false_update_count": "1/8",
+      "avg_tokens_saved_pct": 84.4,
+      "missed_cases": [
+        {
+          "utterance": "LegacyBusからZeroCopyIPCに移行した。共有メモリリングバッファの仕様は？",
+          "gold_keys": [
+            "zerocopy_ipc"
+          ],
+          "kept_top3": [
+            "ja_video_renderer",
+            "ja_pipeline_bus",
+            "borealis_sim"
+          ]
+        }
+      ]
     }
   ],
   "c2_compiler_undo": {
@@ -49,8 +143,13 @@
     ],
     "diagnostics_count": 14,
     "questions_count": 8,
+    "op_count": 2,
+    "changed_keys_count": 3,
+    "targets_changed": false,
+    "collateral_keys": [],
     "collateral_damage_rate": 0.0,
-    "cascade_rollback_recovery": 1.0
+    "exact_key_rollback": false,
+    "cascade_rollback_recovery": 0.0
   },
   "c3_doc_type_prior": [
     {
@@ -65,5 +164,13 @@
       "design_mrr": 0.9,
       "design_top1_rate": 0.8
     }
-  ]
+  ],
+  "c4_multiturn_persistence": {
+    "passed": false,
+    "op_id": "",
+    "turn2_excluded_borealis": false,
+    "turn2_kept_audio": true,
+    "turn4_restored_borealis": true,
+    "turn4_kept_audio": true
+  }
 }

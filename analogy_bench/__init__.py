@@ -29,7 +29,8 @@ from .report_and_run import (
     dijkstra_apsp_baseline,
     report_and_run_apsp,
 )
-from .vault_lint import lint_markdown_dir
+from .transfer_gate import check_precedent_transfer, run_transfer_gate_benchmark
+from .vault_lint import PersistentVaultManager, explain_vault_query, lint_markdown_dir
 
 __version__ = "3.0.0"
 
@@ -57,4 +58,8 @@ __all__ = [
     "run_adversarial_curriculum",
     "run_pillar_c_suite",
     "lint_markdown_dir",
+    "PersistentVaultManager",
+    "explain_vault_query",
+    "check_precedent_transfer",
+    "run_transfer_gate_benchmark",
 ]
