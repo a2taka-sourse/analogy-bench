@@ -3,7 +3,7 @@
 Deadline: 2026-12-08 07:00 JST (2026-12-07 17:00 EST) [or Dec 26 07:00 JST if extended — submit before Dec 8 07:00 JST!]
 1. Public GitHub repo: https://github.com/a2taka-sourse/analogy-bench (MIT License)
 2. Deploy on Render via `render.yaml` (`healthCheckPath: /healthz`) for a live public URL.
-3. Upload `docs/demo/analogy_bench_demo.mp4` (135s / 2m 15s, 1080p 30fps) to YouTube (Unlisted or Public).
+3. Upload `docs/demo/analogy_bench_demo.mp4` (2m 39s) to YouTube (Unlisted or Public).
 4. Submit on https://slayy-hacks.devpost.com/ using the copy-paste fields below.
 -->
 
@@ -35,7 +35,7 @@ Deadline: 2026-12-08 07:00 JST (2026-12-07 17:00 EST) [or Dec 26 07:00 JST if ex
 
 ## 4. Working Demo & Repository Access
 - **Source Code**: `https://github.com/a2taka-sourse/analogy-bench` (MIT License)
-- **Demo Video**: `[INSERT_YOUTUBE_OR_DRIVE_VIDEO_URL_BEFORE_SUBMITTING]` *(Note: binary `.mp4` files are excluded from git via `.gitignore` and hosted externally.)*
+- **Demo Video**: `https://www.youtube.com/watch?v=Kz05jxiPIyQ` *(Note: binary `.mp4` files are excluded from git via `.gitignore` and hosted externally.)*
 - **Run Locally (Zero GPU, No API Key Required)**:
   ```bash
   pip install -r requirements.txt
@@ -44,7 +44,8 @@ Deadline: 2026-12-08 07:00 JST (2026-12-07 17:00 EST) [or Dec 26 07:00 JST if ex
   python -m analogy_bench explain ./my-vault "What audio pipeline should we use next?"
   python -m analogy_bench mcp               # Zero-dep stdio MCP server
   ```
-- **Cloud Deploy**: `render.yaml` (`healthCheckPath: /healthz`, Python `3.11.11`).
+- **Live Demo**: https://analogy-bench.onrender.com/ (Render, verified: /healthz returns {"ok": true})- **Cloud Deploy**: `render.yaml` (`healthCheckPath: /healthz`, Python `3.11.11`).
+- 
 
 ## 5. Screenshots (`docs/screenshots/`)
 *(Note: UI was upgraded to the 3-View Light Editorial layout — `Focus` / `Workbench` / `Evidence`; benchmark & RMU plots below are current, and fresh 3-View UI captures will replace legacy `01`–`04` captures before final Devpost upload.)*
