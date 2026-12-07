@@ -4,14 +4,14 @@
 
 ![RMU 3B vs Frontier Phase Transition](docs/screenshots/05_monkey_phase_transition.png)
 
-Built for **SLAY HACKS 2026**, `analogy-bench` is a **zero-GPU, training-free Python + Rust OSS library**, **stdio MCP Server**, and **5-Tab Dark Scientific Observatory** unifying:
+Built for **SLAY HACKS 2026**, `analogy-bench` is a **zero-GPU, training-free Python + Rust OSS library**, **stdio MCP Server**, and **3-View Light Editorial Web UI (`Focus` / `Workbench` / `Evidence`)** unifying:
 1. **Stateful Memory Compiler & MemFSM (`analogy_bench/memory/`, `vault_lint.py`)**: Deterministic `L001–L007` & `SYS-*` contradiction/staleness linting, entity-grouped VoI Doctor questions, cross-lingual (EN/JA) Read/Write utterance splitting, **100% cascade `/undo`**, and `analogy-bench lint-dir ./my-vault` for any local Markdown/Obsidian folder.
 2. **KL-UOT RAG Context Pruner & Zero-Dep MCP Server (`prune_rag_context`, `mcp_server.py`)**: Drop surface-similar fluff and false-analogy distractors before LLM generation (`57.7%–84.4%` prompt token savings), or plug directly into Claude Code / Cursor / Antigravity via `python -m analogy_bench mcp`.
 3. **Zero-Dependency Rust TurboQuant 4-Bit (`rust_turboquant/`)**: Pure `std` Rust (`SplitMix64` ±1 signs + FWHT + 16-level Gaussian Lloyd-Max 4-bit + LUT search): **`7.876×` compression**, **`Recall@10 = 0.9380`**, **`290–510 µs`** CPU search.
 4. **Non-Circular 3-Pillar Benchmark**:
    - **Pillar A (Graph Core + Adversarial GAN)**: Independent typed graph discovery (`A1/A2/A3/A5`) + 5x human-feedback Discriminator/Generator + Adaptive Report-and-Run (`arXiv:2612.03886`).
    - **Pillar B (Infinite Monkey + RMU 3B & Gemma-4 Unlearning)**: Word-pool reconstruction separating pretraining memorization from structural recovery (`RMU-Unlearned Qwen2.5-3B + Story Compiler` beats unablated `Claude Sonnet` at `p=0.4`: `0.5568` vs `0.5300`).
-   - **Pillar C (Stateful Contradiction & Safe Undo)**: Mixed update+query utterances (`0%` empty rate, `0%` stale leak, `84.4%` token savings, `100%` cascade rollback).
+   - **Pillar C (Stateful Contradiction & Safe Undo)**: Mixed update+query utterances (`0%` empty rate, `0/24` stale leak, `1/24 = 4.17%` false update, `84.4%` context pruning, `100%` cascade rollback).
 
 ---
 
@@ -34,7 +34,7 @@ report = lint_markdown_dir("./my-vault", stale_days=30)
 ```bash
 python -m analogy_bench lint-dir ./my-vault   # Lint any Markdown/Obsidian folder
 python -m analogy_bench mcp                 # Start zero-dep stdio MCP server
-python -m analogy_bench serve               # Launch 5-Tab Web Observatory
+python -m analogy_bench serve               # Launch 3-View Web UI (Focus / Workbench / Evidence)
 ```
 
 ---
@@ -43,10 +43,10 @@ python -m analogy_bench serve               # Launch 5-Tab Web Observatory
 
 ### 1. Pillar C — Stateful Memory, Key-Level Undo & Multi-Turn Persistence (`results/pillar_c_stateful_bench.json`)
 - **C1 (24 Mixed Update+Query, EN/JA + Boundary Guards)**:
-  - **`char TF-IDF (2-4gram) top-3`**: `Hit@3 = 24/24 (1.00)`, **`stale_leak = 16/24 (0.6667)`**
-  - `unsplit_critic` (pre-fix baseline): `empty_rate = 0.0417`, `stale_leak = 11/24 (0.4583)`
-  - **`stateful_4stage_uot`**: **`Hit@3 = 23/24 (0.9583)`**, **`stale_leak = 0/24 (0.00)`**, **`false_update = 0/8` (on no-update queries)**, **`avg_tokens_saved = 84.4%`**
-  - *Honest Missed Case (1/24)*: `"Project Helios is finished. What real-time audio pipeline should I build next?"` ranked `helios_followup` / `skia` ahead of `audio_graph_main` in top-3.
+  - **`char TF-IDF (2-4gram) top-3`**: `Hit@3 = 24/24 (1.00)`, **`stale_leak = 16/24 (0.6667)`**, `avg_tokens_saved = 87.1%`
+  - `unsplit_critic` (pre-fix baseline): `empty_rate = 0.0417`, `stale_leak = 11/24 (0.4583)`, `avg_tokens_saved = 91.5%` (higher pruning at the cost of `Hit@3 = 20/24`)
+  - **`stateful_4stage_uot`**: **`Hit@3 = 23/24 (0.9583)`**, **`stale_leak = 0/24 (0.00)`**, **`false_update = 1/24 (4.17% overall; 1/8 on no-update queries)`**, **`avg_tokens_saved = 84.4%`** (slightly less aggressive than `naive_vector_rag`'s `87.1%`, trading 2.7 pp of pruning to eliminate all `16/24` stale leaks)
+  - *Honest Missed Case (1/24)*: `"LegacyBusからZeroCopyIPCに移行した。共有メモリリングバッファの仕様は？"` ranked `ja_video_renderer` / `ja_pipeline_bus` / `borealis_sim` ahead of `zerocopy_ipc` in top-3.
 - **C2 (Key-by-Key Compiler & Exact Cascade Undo)**:
   - Detected all 7 planted rules (`L001, L002, L004, L006, L007, SYS-KEY-COLLISION, SYS-STALE-GRAPH`), `op_count = 2` (non-empty), `targets_changed = True`, **`collateral_damage_rate = 0.00`**, **`exact_key_rollback = True` (`1.00`)**.
 - **C4 (Same-Store Multi-Turn Persistence: `Update -> Query -> Undo -> Re-Query`)**:
@@ -57,7 +57,7 @@ python -m analogy_bench serve               # Launch 5-Tab Web Observatory
 
 ### 2. Pillar A — Blind Test (480 runs, `budget = 8`) & Adaptive Report-and-Run
 - **`analogy_graph` (KL-UOT)**: **`1.00` Success@Budget** with **`0.00` False Adoption Rate** across `A1/A2/A3/A5` (vs `vector_sim = 0.00` on `A1/A2/A5`).
-- **Adaptive Report-and-Run (`arXiv:2612.03886`)**: `0.0` max distance diff vs Dijkstra, up to **22.88% fewer operations** on sparse $k$-NN (`n=200`), and automatic fallback to Dijkstra on hub-heavy graphs.
+- **Adaptive Report-and-Run (`arXiv:2612.03886`)**: `0.0` max distance diff vs Dijkstra, up to **22.88% fewer relaxation operations** (`36,244` vs `46,999`) on sparse $k$-NN (`n=200`), and automatic fallback to Dijkstra on hub-heavy graphs. *Honest Caveat*: This is an operation-count comparison, not a Python wall-clock speedup (`16.68 ms` vs Dijkstra `5.89 ms` at `n=200`), and `n=60–200` is below the paper's `n=1024–4096` evaluation regime.
 
 ### 3. Pillar B — Infinite Monkey & Gemma-4-E2B Task Vector Negation
 - **Unseen Control (`unseen_tidal_clock`, `opencode/hy4-flash-free`)**: `analogy_graph` achieves `0.6444` F1 / `0.1373` noise leak vs `vector_rag` `0.3611` F1 / `0.2636` leak.
@@ -83,7 +83,7 @@ pip install -r requirements.txt
 python -m analogy_bench serve
 ```
 
-- Starts the **5-Tab Observatory** locally on port `3810` (`01 / Playground`, `02 / Compiler & Doctor`, `03 / Pillar A`, `04 / Pillar B`, `05 / Pillar C & Scope`), or deploy publicly via `render.yaml`.
+- Starts the **3-View Light Editorial Web UI** locally on port `3810` (`Focus` Jobs-minimal presentation mode, `Workbench` 3-column flow, `Evidence` research report), or deploy publicly via `render.yaml`.
 - Run all unit & integration tests: `python -m unittest discover -s tests -v` (**35/35 passing**).
 - Reproduce Pillar C benchmark: `python -m analogy_bench bench-c --out results/pillar_c_stateful_bench.json`.
 - Reproduce Transfer Gate benchmark: `python -m analogy_bench bench-transfer --out results/transfer_gate_bench.json`.
