@@ -43,7 +43,7 @@ Deadline: 2026-12-08 07:00 JST (2026-12-07 17:00 EST) [or Dec 26 07:00 JST if ex
   python -m analogy_bench serve             # 3-View Web UI (Focus / Workbench / Evidence) on port 3810
   python -m analogy_bench explain ./my-vault "What audio pipeline should we use next?"
   python -m analogy_bench mcp               # Zero-dep stdio MCP server
-  ``
+  ```
 - **Live Demo**: https://analogy-bench.onrender.com/ (Render, verified: /healthz returns {"ok": true})
 - **Cloud Deploy**: `render.yaml` (`healthCheckPath: /healthz`, Python `3.11.11`).
 
