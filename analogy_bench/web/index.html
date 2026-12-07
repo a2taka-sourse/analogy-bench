@@ -356,13 +356,21 @@ clean_context = res["kept_chunks"]  # noise pruned</div>
       </div>
     </div>
 
+    <div class="panel" style="margin-bottom:16px;">
+      <div class="panel-title">
+        <span>Precedent Transferability Gate vs Mem0 Passthrough (12 Cross-Domain Cases)</span>
+      </div>
+      <div id="pc-transfer-table" style="overflow-x:auto;">Loading Transfer Gate...</div>
+    </div>
+
     <div class="panel" style="margin-top:16px;">
       <div class="panel-title"><span>Honest Scope of Claims (v3.0 Methodology Ledger)</span></div>
       <table class="data">
         <thead><tr><th>Module / Benchmark</th><th>Implemented &amp; Measured Claim</th><th>Explicitly NOT Claimed</th></tr></thead>
         <tbody>
           <tr><td><strong>Memory Compiler &amp; MemFSM</strong></td><td>Deterministic L001-L007/SYS-* lint, 0% collateral damage, 100% cascade undo</td><td>Autonomous destructive edits without user/guard</td></tr>
-          <tr><td><strong>4-Stage Stateful Pruner (Pillar C)</strong></td><td>0% empty rate, 0% stale leak on mixed EN/JA utterances, 78.6% token savings</td><td>Full semantic NLI equivalence on arbitrary prose</td></tr>
+          <tr><td><strong>4-Stage Stateful Pruner (Pillar C)</strong></td><td>0% empty rate, 0/24 stale leak on mixed EN/JA utterances, 84.4% avg token savings (23/24 Hit@3)</td><td>Full semantic NLI equivalence on arbitrary prose</td></tr>
+          <tr><td><strong>Precedent Transferability Gate</strong></td><td>16.7% false adoption (1/6) vs 100% raw Mem0 passthrough &amp; 50% 1-line heuristic; 100% valid transfer (6/6)</td><td>Full theorem-proving over unannotated prose</td></tr>
           <tr><td><strong>Pillar A &amp; Adversarial GAN</strong></td><td>1.00 Success@Budget (0.00 FAR) on A1/A2/A3/A5 + 5x human-feedback curriculum</td><td>General real-world AGI reasoning</td></tr>
           <tr><td><strong>Adaptive Report-and-Run</strong></td><td>Exact APSP parity (0.0 diff), up to 22.88% fewer ops on sparse k-NN, auto-fallback on hubs</td><td>Speedup over C-heapq on hub-heavy graphs</td></tr>
           <tr><td><strong>Pillar B &amp; Gemma-4 Unlearning</strong></td><td>0% pretraining unseen controls + verbatim recall suppression (ROUGE-L 0.4183 &rarr; 0.0754)</td><td>Complete weight-level erasure of all concepts</td></tr>

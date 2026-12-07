@@ -673,10 +673,23 @@
     if ($('pc-c2-c3-summary')) {
       const c2 = pc.c2_compiler_undo || {};
       const c3 = pc.c3_doc_type_prior || [];
+      const c4 = pc.c4_multiturn_persistence || {};
       $('pc-c2-c3-summary').innerHTML = `
-        <div class="chunk-item kept"><strong class="ok-txt">C2 Compiler &amp; Safe Undo</strong><br>Rules: ${(c2.detected_rules || []).join(', ')}<br>Collateral Damage: <strong>${c2.collateral_damage_rate}</strong> · Cascade Rollback: <strong>${c2.cascade_rollback_recovery}</strong></div>
-        <div class="chunk-item kept"><strong class="cyan-txt">C3 Doc-Type Prior MRR</strong><br>${c3.map((x) => `${x.condition}: <strong>${x.design_mrr}</strong>`).join(' | ')}</div>`;
+        <div class="chunk-item kept"><strong class="ok-txt">C2 Key-Level Compiler &amp; Exact Undo</strong><br>Rules: ${(c2.detected_rules || []).join(', ')}<br>Ops: <strong>${c2.op_count ?? 0}</strong> · Exact Key Rollback: <strong>${c2.exact_key_rollback ?? c2.cascade_rollback_recovery}</strong> · Collateral: <strong>${c2.collateral_damage_rate}</strong></div>
+        <div class="chunk-item kept"><strong class="cyan-txt">C3 Doc-Type Prior MRR</strong><br>${c3.map((x) => `${x.condition}: <strong>${x.design_mrr}</strong>`).join(' | ')}</div>
+        <div class="chunk-item kept"><strong class="ok-txt">C4 Multi-Turn Persistence (Update &rarr; Query &rarr; Undo &rarr; Re-Query)</strong><br>Passed: <strong>${c4.passed ? 'PASS' : 'FAIL'}</strong> (Turn 2 closed Borealis, Turn 4 restored Borealis, Audio kept)</div>`;
     }
+  }
+  function renderTransferGate(tg) {
+    const el = $('pc-transfer-table');
+    if (!el || !tg) return;
+    let html = '<table class="data"><thead><tr><th>Method</th><th>False Adoption Rate</th><th>False Adoptions</th><th>Valid Transfer Rate</th><th>Valid Transfers</th></tr></thead><tbody>';
+    (tg.results || []).forEach((r) => {
+      const cls = r.method === 'analogy_precondition_gate' ? 'ok' : 'rose';
+      html += `<tr><td><strong>${r.method}</strong></td><td><span class="badge ${cls}">${r.false_adoption_rate}</span></td><td>${r.false_adoptions}</td><td>${r.valid_transfer_rate}</td><td>${r.valid_transfers}</td></tr>`;
+    });
+    html += '</tbody></table>';
+    el.innerHTML = html;
   }
   if ($('btn-c-run')) {
     $('btn-c-run').addEventListener('click', async () => {
@@ -748,6 +761,7 @@
     if (resMap['pillar_b_llm_live.json']) renderLiveLLMReceipts(resMap['pillar_b_llm_live.json']);
     if (resMap['pillar_b_unlearning_gemma4.json']) renderUnlearningReceipt(resMap['pillar_b_unlearning_gemma4.json']);
     if (resMap['pillar_c_stateful_bench.json']) renderPillarC(resMap['pillar_c_stateful_bench.json']);
+    if (resMap['transfer_gate_bench.json']) renderTransferGate(resMap['transfer_gate_bench.json']);
     if (resMap['rr_sparse_benchmark.json']) renderAdaptiveRR(resMap['rr_sparse_benchmark.json']);
 
     await Promise.all([
