@@ -9,12 +9,13 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 
 
 class TestDocConsistency(unittest.TestCase):
-    def test_readme_and_devpost_match_34_tests_and_privacy(self) -> None:
+    def test_readme_and_devpost_match_35_tests_and_privacy(self) -> None:
         readme = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
         devpost = (REPO_ROOT / "docs" / "DEVPOST_SUBMISSION.md").read_text(encoding="utf-8")
 
         for name, txt in (("README.md", readme), ("DEVPOST_SUBMISSION.md", devpost)):
-            self.assertIn("34/34", txt, f"{name} must state 34/34 tests")
+            self.assertIn("35/35", txt, f"{name} must state 35/35 tests")
+            self.assertNotIn("34/34", txt, f"{name} has stale 34/34 count")
             self.assertNotIn("24/24 passing", txt, f"{name} has stale 24/24 count")
             self.assertNotIn("30/30", txt, f"{name} has stale 30/30 count")
             self.assertNotIn("http://127.0.0.1", txt, f"{name} must not link localhost")

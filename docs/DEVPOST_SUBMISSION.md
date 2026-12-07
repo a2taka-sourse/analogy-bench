@@ -39,7 +39,7 @@ Deadline: 2026-12-08 07:00 JST (2026-12-07 17:00 EST) [or Dec 26 07:00 JST if ex
 - **Run Locally (Zero GPU, No API Key Required)**:
   ```bash
   pip install -r requirements.txt
-  python -m unittest discover -s tests -v   # 34/34 passing
+  python -m unittest discover -s tests -v   # 35/35 passing
   python -m analogy_bench serve             # 5-Tab Observatory on port 3810
   python -m analogy_bench explain ./my-vault "What audio pipeline should we use next?"
   python -m analogy_bench mcp               # Zero-dep stdio MCP server
