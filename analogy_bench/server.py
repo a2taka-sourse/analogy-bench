@@ -5,11 +5,14 @@ from __future__ import annotations
 import json
 import mimetypes
 import os
+import re
 import threading
+import time
+from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
-from urllib.parse import urlparse
+from urllib.parse import quote, urlparse
 
 from .llm_router import ask_llm, get_config, get_logs, probe_all, save_config
 from .memory import (
@@ -41,12 +44,33 @@ from .pillar_b import (
     verify_forgetting_probes,
 )
 from .pillar_c import build_public_memory_graph, run_pillar_c_suite
+from .vault_lint import PersistentVaultManager, _find_evidence_line
 
 WEB_DIR = Path(__file__).resolve().parent / "web"
 RESULTS_DIR = Path(__file__).resolve().parent.parent / "results"
 
 _DEMO_LOCK = threading.Lock()
 _DEMO_CTX: dict[str, Any] = {}
+_VAULT_LOCK = threading.Lock()
+_VAULT_MGR: PersistentVaultManager | None = None
+_VAULT_LAST_SYNC: float = 0.0
+
+
+def _get_vault_mgr(force_refresh: bool = False) -> PersistentVaultManager:
+    global _VAULT_MGR, _VAULT_LAST_SYNC
+    with _VAULT_LOCK:
+        now = time.time()
+        if _VAULT_MGR is None:
+            vault_dir = os.environ.get("ANALOGY_VAULT_DIR", "").strip() or r"G:\マイドライブ\obsidian"
+            excl = {x.strip() for x in os.environ.get("ANALOGY_EXCLUDE_DIRS", "競馬ML").split(",") if x.strip()}
+            state_dir = os.environ.get("ANALOGY_STATE_DIR", "").strip() or r"C:\Users\odeod\.claude\cache\analogy_bench_state"
+            _VAULT_MGR = PersistentVaultManager(vault_dir, exclude_dirs=excl, state_dir=state_dir)
+            _VAULT_MGR.sync()
+            _VAULT_LAST_SYNC = now
+        elif force_refresh or (now - _VAULT_LAST_SYNC > 30.0):
+            _VAULT_MGR.sync()
+            _VAULT_LAST_SYNC = now
+        return _VAULT_MGR
 
 
 def _get_demo_ctx(reset: bool = False) -> dict[str, Any]:
@@ -74,8 +98,18 @@ class AnalogyBenchHandler(BaseHTTPRequestHandler):
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type")
+        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
         self.end_headers()
         self.wfile.write(body)
+
+    def do_OPTIONS(self) -> None:
+        self.send_response(204)
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type")
+        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+        self.end_headers()
 
     def _read_json(self) -> dict[str, Any]:
         length = int(self.headers.get("Content-Length", "0") or "0")
@@ -207,6 +241,18 @@ class AnalogyBenchHandler(BaseHTTPRequestHandler):
         rel = "index.html" if path in ("/", "") else path.lstrip("/")
         target = (WEB_DIR / rel).resolve()
         if not str(target).startswith(str(WEB_DIR.resolve())) or not target.is_file():
+            if path == "/api/vault/flash":
+                from .vault_api import handle_vault_flash
+                mgr = _get_vault_mgr(force_refresh=bool(body.get("refresh", False)))
+                self._send_json(handle_vault_flash(mgr, body))
+                return
+
+            if path == "/api/vault/clip":
+                from .vault_api import handle_vault_clip
+                mgr = _get_vault_mgr(force_refresh=False)
+                self._send_json(handle_vault_clip(mgr, body))
+                return
+
             self._send_json({"error": "Not found"}, status=404)
             return
         mime, _ = mimetypes.guess_type(str(target))
@@ -457,6 +503,18 @@ class AnalogyBenchHandler(BaseHTTPRequestHandler):
                 k_nearest = int(body.get("k_nearest", 16))
                 seed = int(body.get("seed", 42))
                 self._send_json({"adaptive_benchmark": benchmark_adaptive_router(n=n, k_nearest=k_nearest, seed=seed)})
+                return
+
+            if path == "/api/vault/flash":
+                from .vault_api import handle_vault_flash
+                mgr = _get_vault_mgr(force_refresh=bool(body.get("refresh", False)))
+                self._send_json(handle_vault_flash(mgr, body))
+                return
+
+            if path == "/api/vault/clip":
+                from .vault_api import handle_vault_clip
+                mgr = _get_vault_mgr(force_refresh=False)
+                self._send_json(handle_vault_clip(mgr, body))
                 return
 
             self._send_json({"error": "Not found"}, status=404)

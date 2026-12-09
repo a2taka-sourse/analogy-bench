@@ -8,6 +8,7 @@ import unicodedata
 from typing import Any, Sequence
 
 import numpy as np
+from scipy import sparse as sp
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.preprocessing import normalize
 
@@ -121,17 +122,22 @@ def stateful_prune(
             "transport_plan": [],
         }
 
-    # Build graph adjacency over active_pool for Stage 2 PPR
+    # Build sparse graph adjacency over active_pool for Stage 2 PPR
     n = len(active_pool)
     idx_by_key = {str(c.get("key", "")): i for i, c in enumerate(active_pool)}
-    W = np.eye(n, dtype=np.float64) * 0.1
+    rows = list(range(n))
+    cols = list(range(n))
+    vals = [0.1] * n
     for u, v in (edges or []):
         if u in idx_by_key and v in idx_by_key:
             iu, iv = idx_by_key[u], idx_by_key[v]
-            W[iu, iv] += 1.0
-            W[iv, iu] += 1.0
-    col_sums = W.sum(axis=0, keepdims=True)
-    W_norm = np.divide(W, col_sums, out=np.zeros_like(W), where=col_sums > 1e-12)
+            rows.extend((iu, iv))
+            cols.extend((iv, iu))
+            vals.extend((1.0, 1.0))
+    W = sp.coo_matrix((vals, (rows, cols)), shape=(n, n), dtype=np.float64).tocsr()
+    col_sums = np.asarray(W.sum(axis=0)).ravel()
+    inv_cols = np.divide(1.0, col_sums, out=np.zeros_like(col_sums), where=col_sums > 1e-12)
+    W_norm = W @ sp.diags(inv_cols)
 
     cur_query = parsed["query"]
     hops_trace: list[dict[str, Any]] = []
@@ -146,8 +152,8 @@ def stateful_prune(
         q_exp = _expand_katakana_variants(cur_query)
         doc_texts = [_expand_katakana_variants(f"{c.get('title', '')} {c.get('content', '')}") for c in active_pool]
         vec_c = TfidfVectorizer(analyzer="char_wb", ngram_range=(2, 4), min_df=1)
-        Xc = normalize(vec_c.fit_transform([q_exp] + doc_texts)).toarray()
-        sim_c = np.clip(Xc[1:] @ Xc[0], 0.0, 1.0)
+        Xc = normalize(vec_c.fit_transform([q_exp] + doc_texts))
+        sim_c = np.clip(np.asarray((Xc[1:] @ Xc[0].T).toarray()).ravel(), 0.0, 1.0)
 
         # Stage 2: PPR with HippoRAG-2 weak floor (0.05) across all passages
         seed_vec = np.maximum(sim_c, 0.05)

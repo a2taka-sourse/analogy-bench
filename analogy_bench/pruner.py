@@ -76,19 +76,18 @@ def prune_rag_context(
         }
 
     facets = _split_query_facets(query)
+    nf = len(facets)
     all_texts = facets + list(chunks)
     vec_w = TfidfVectorizer(analyzer="word", ngram_range=(1, 2), stop_words="english")
     try:
-        Xw = vec_w.fit_transform(all_texts).toarray()
+        Xw = vec_w.fit_transform(all_texts)
+        sim_w = (Xw[:nf] @ Xw[nf:].T).toarray()
     except ValueError:
-        Xw = np.zeros((len(all_texts), 1), dtype=np.float64)
+        sim_w = np.zeros((nf, len(chunks)), dtype=np.float64)
 
     vec_c = TfidfVectorizer(analyzer="char_wb", ngram_range=(3, 4))
-    Xc = vec_c.fit_transform(all_texts).toarray()
-
-    nf = len(facets)
-    sim_w = Xw[:nf] @ Xw[nf:].T
-    sim_c = Xc[:nf] @ Xc[nf:].T
+    Xc = vec_c.fit_transform(all_texts)
+    sim_c = (Xc[:nf] @ Xc[nf:].T).toarray()
     surf_sim = np.clip(0.55 * sim_w + 0.45 * sim_c, 0.0, 1.0)
 
     q_mech = np.vstack([_mechanism_vector(f) for f in facets])

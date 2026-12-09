@@ -3,7 +3,9 @@
 **Try it:** https://analogy-bench.onrender.com/ · 
 **Demo video:** https://www.youtube.com/watch?v=Kz05jxiPIyQ 
 
-> **"The problem with AI memory isn't context size — it's order of operations: Compile State -> Split Read/Write -> Route Active Frontier -> Prune by KL-UOT -> Verify Non-Circularly."**
+> **"It isn't context size. It's order of operations."**
+>
+> **We erased Hamlet from a 3B model — and it still beat Claude Sonnet** (`+0.1519` same-model gain at `p=0.4`: `0.4049 -> 0.5568` vs `0.5300`), while cutting mixed-utterance stale memory leaks from `16/24 (66.7%)` to **`0/24 (0.00%)`**.
 
 ![RMU 3B vs Frontier Phase Transition](docs/screenshots/05_monkey_phase_transition.png)
 

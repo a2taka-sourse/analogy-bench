@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
+import os
 import re
 import time
 from datetime import datetime, timezone
@@ -63,11 +65,28 @@ def _find_evidence_line(text: str, query_tokens: set[str], aspect: str, dormant:
 class PersistentVaultManager:
     """Persistent MemFSM frontier + incremental mtime-cached Markdown vault."""
 
-    def __init__(self, directory: str | Path) -> None:
+    def __init__(self, directory: str | Path, exclude_dirs: set[str] | list[str] | None = None, state_dir: str | Path | None = None) -> None:
         self.root = Path(directory).expanduser().resolve()
         if not self.root.exists() or not self.root.is_dir():
             raise FileNotFoundError(f"Directory not found: {self.root}")
-        self.state_dir = self.root / ".analogy-bench"
+        self.skip_dirs = set(_SKIP_DIRS)
+        env_excl = os.environ.get("ANALOGY_EXCLUDE_DIRS", "")
+        for part in env_excl.split(","):
+            p = part.strip()
+            if p:
+                self.skip_dirs.add(p)
+        if exclude_dirs:
+            for part in exclude_dirs:
+                p = str(part).strip()
+                if p:
+                    self.skip_dirs.add(p)
+
+        state_dir_val = str(state_dir).strip() if state_dir is not None else os.environ.get("ANALOGY_STATE_DIR", "").strip()
+        if state_dir_val:
+            root_hash = hashlib.sha256(str(self.root).lower().encode("utf-8")).hexdigest()[:12]
+            self.state_dir = Path(state_dir_val).expanduser().resolve() / root_hash
+        else:
+            self.state_dir = self.root / ".analogy-bench"
         self.frontier_path = self.state_dir / "frontier.json"
         self.cache_path = self.state_dir / "mtime_cache.json"
         self.store = MemFSMFrontierStore(self.frontier_path)
@@ -88,38 +107,61 @@ class PersistentVaultManager:
         edges: list[tuple[str, str]] = []
 
         for md in sorted(self.root.rglob("*.md")):
-            if any(part in _SKIP_DIRS for part in md.parts):
+            if any(part in self.skip_dirs for part in md.parts):
                 continue
             scanned += 1
             rel = md.relative_to(self.root).as_posix()
             key = rel[:-3] if rel.endswith(".md") else rel
             stat = md.stat()
             sig = [int(stat.st_mtime_ns), int(stat.st_size)]
+            age_days = max(0, int((now - stat.st_mtime) // 86400))
+            updated_at = datetime.fromtimestamp(stat.st_mtime, tz=timezone.utc).strftime("%Y-%m-%d")
+
+            latest = self.store._latest_for_key(key)
+            if self.mtime_cache.get(rel) == sig and latest is not None:
+                links = list(latest.get("links") or [])
+                for lk in links:
+                    edges.append((key, lk))
+                nodes.append({
+                    "key": key,
+                    "path": str(md),
+                    "rel_path": rel,
+                    "title": md.stem,
+                    "content": latest.get("content", ""),
+                    "raw_text": "",
+                    "aspect": latest.get("aspect", "WIP"),
+                    "dormant": bool(latest.get("dormant", False)),
+                    "doc_type": latest.get("doc_type", "note"),
+                    "tags": list(latest.get("tags") or []),
+                    "links": links,
+                    "updated_at": updated_at,
+                    "last_changed_days": age_days,
+                })
+                continue
+
+            reloaded += 1
             text = md.read_text(encoding="utf-8", errors="ignore")
             tags = _TAG_RE.findall(text)
             links = [x.strip() for x in _LINK_RE.findall(text) if x.strip()]
             for lk in links:
                 edges.append((key, lk))
 
-            age_days = max(0, int((now - stat.st_mtime) // 86400))
-            updated_at = datetime.fromtimestamp(stat.st_mtime, tz=timezone.utc).strftime("%Y-%m-%d")
             aspect = _infer_aspect(text, tags)
             doc_type = _infer_doc_type(text, tags, rel)
+            indexed_content = text if len(text) <= 2400 else (text[:1200] + "\n...\n" + text[-1200:])
 
-            if self.mtime_cache.get(rel) != sig or self.store._latest_for_key(key) is None:
-                reloaded += 1
-                self.store.upsert_active(
-                    key=key,
-                    title=md.stem,
-                    content=text[:2000],
-                    aspect=aspect,
-                    doc_type=doc_type,
-                    tags=tags,
-                    links=links,
-                    updated_at=updated_at,
-                    last_changed_days=age_days,
-                )
-                self.mtime_cache[rel] = sig
+            self.store.upsert_active(
+                key=key,
+                title=md.stem,
+                content=indexed_content,
+                aspect=aspect,
+                doc_type=doc_type,
+                tags=tags,
+                links=links,
+                updated_at=updated_at,
+                last_changed_days=age_days,
+            )
+            self.mtime_cache[rel] = sig
 
             latest = self.store._latest_for_key(key) or {}
             nodes.append({
@@ -127,7 +169,7 @@ class PersistentVaultManager:
                 "path": str(md),
                 "rel_path": rel,
                 "title": md.stem,
-                "content": text[:2000],
+                "content": indexed_content,
                 "raw_text": text,
                 "aspect": latest.get("aspect", aspect),
                 "dormant": bool(latest.get("dormant", False)),
@@ -180,13 +222,14 @@ def lint_markdown_dir(directory: str | Path, stale_days: int = 30) -> dict[str, 
     }
 
 
-def explain_vault_query(directory: str | Path, query: str, top_k: int = 5) -> dict[str, Any]:
+def explain_vault_query(directory: str | Path, query: str, top_k: int = 5, exclude_dirs: set[str] | list[str] | None = None, state_dir: str | Path | None = None) -> dict[str, Any]:
     """Compare naive char TF-IDF vs Stateful Frontier + KL-UOT on a real query with file:line evidence."""
-    mgr = PersistentVaultManager(directory)
+    mgr = PersistentVaultManager(directory, exclude_dirs=exclude_dirs, state_dir=state_dir)
     mgr.sync()
     q_tokens = {w.lower() for w in re.findall(r"[A-Za-z0-9_]+|[\u3040-\u30ff\u4e00-\u9fff]{2,}", query) if len(w) >= 2}
 
     naive_top = _naive_vector_top_k(query, mgr.nodes, k=top_k)
+    naive_keys = {n["key"] for n in naive_top}
     res = stateful_prune(query, mgr.nodes, frontier=mgr.store, edges=mgr.edges, enable_split=False)
     res["kept"] = res["kept"][:top_k]
     kept_keys = {x["key"] for x in res["kept"]}
@@ -195,7 +238,13 @@ def explain_vault_query(directory: str | Path, query: str, top_k: int = 5) -> di
     kept_items, dropped_state, dropped_pruned = [], [], []
     for nd in mgr.nodes:
         k = nd["key"]
-        ev = _find_evidence_line(nd["raw_text"], q_tokens, nd["aspect"], nd["dormant"])
+        raw_text = nd["raw_text"]
+        if not raw_text and (k in kept_keys or k in naive_keys):
+            try:
+                raw_text = Path(nd["path"]).read_text(encoding="utf-8", errors="ignore")
+            except Exception:
+                raw_text = nd["content"]
+        ev = _find_evidence_line(raw_text or nd["content"], q_tokens, nd["aspect"], nd["dormant"])
         rec = {
             "key": k,
             "rel_path": nd["rel_path"],

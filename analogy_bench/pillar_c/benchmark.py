@@ -17,8 +17,8 @@ from .dataset import PILLAR_C_C1_QUERIES, PILLAR_C_C3_QUERIES, build_public_memo
 def _naive_vector_top_k(query: str, corpus: list[dict[str, Any]], k: int = 3) -> list[dict[str, Any]]:
     texts = [query] + [f"{c.get('title', '')} {c.get('content', '')}" for c in corpus]
     vec = TfidfVectorizer(analyzer="char_wb", ngram_range=(2, 4), min_df=1)
-    X = normalize(vec.fit_transform(texts)).toarray()
-    sims = X[1:] @ X[0]
+    X = normalize(vec.fit_transform(texts))
+    sims = np.asarray((X[1:] @ X[0].T).toarray()).ravel()
     order = np.argsort(-sims)[:k]
     return [corpus[i] for i in order]
 
